@@ -21,7 +21,7 @@ const WAVES = `<!DOCTYPE html>
 <title>{{TITLE}}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 
 <style>
   :root{
@@ -110,13 +110,15 @@ const WAVES = `<!DOCTYPE html>
     position:relative;
     z-index:2;
     display:flex;
-    justify-content:space-between;
+    justify-content:center;
     align-items:center;
+    gap:40px;
     padding:28px 32px 0;
     font-size:12px;
     letter-spacing:.2em;
     text-transform:uppercase;
     color:#DCE9E4;
+    text-align:center;
   }
 
   .hero-body{
@@ -310,12 +312,26 @@ const WAVES = `<!DOCTYPE html>
   .day-tags{
     display:none !important;
   }
+  .tl-date{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10px;
+    font-weight:500;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--ink-faint) !important;
+    margin:0 0 6px;
+  }
+  .acts{
+    list-style:none;
+    margin:6px 0 0;
+    padding:0;
+  }
   .tag{
     font-size:10.5px;
     letter-spacing:.12em;
     text-transform:uppercase;
     color:var(--lagoon-deep);
-    border:1px solid var(--lagoon);
+    margin:10px;
     padding:4px 10px;
     border-radius:20px;
     background:var(--lagoon-pale);
@@ -407,52 +423,6 @@ const WAVES = `<!DOCTYPE html>
     color:var(--ink-soft);
   }
   .tips-box b{color:var(--ink);font-weight:500;}
-
-  .route-line{
-    margin-top:70px;
-    position:relative;
-    padding-top:0;
-  }
-  .route-track{
-    position:relative;
-    display:flex;
-    align-items:flex-start;
-    overflow-x:auto;
-    padding:10px 0 30px;
-  }
-  .route-track::before{
-    content:'';
-    position:absolute;
-    top:5px; left:0; right:0;
-    height:1px;
-    background:repeating-linear-gradient(to right, var(--gold) 0 6px, transparent 6px 11px);
-  }
-  .stop{
-    flex:0 0 auto;
-    width:150px;
-    text-align:center;
-    padding-top:16px;
-    position:relative;
-  }
-  .stop .pt{
-    position:absolute;top:0;left:50%;
-    transform:translateX(-50%);
-    width:11px;height:11px;border-radius:50%;
-    background:var(--lagoon-deep);
-    border:2px solid var(--cream);
-    outline:1px solid var(--lagoon-deep);
-  }
-  .stop .sname{
-    margin-top:14px;
-    font-size:12.5px;
-    line-height:1.4;
-    color:var(--ink);
-    padding:0 8px;
-  }
-  .stop .sidx{
-    font-size:10px;letter-spacing:.14em;color:var(--ink-faint);
-    text-transform:uppercase;
-  }
 
   footer{
     padding:56px 0 70px;

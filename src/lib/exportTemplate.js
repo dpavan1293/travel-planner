@@ -131,21 +131,45 @@ export function buildParts({
       </div>`;
   }).join("");
 
+  // "Trasferimento" è un dato logistico, non uno stile di viaggio: non entra
+  // nell'infografica "Stile del viaggio" e non influenza le percentuali.
+  const EXCLUDED_FROM_BREAKDOWN = new Set(["trasferimento"]);
   const categoryCounts = {};
   sortedDayEntries.forEach(([, entry]) => {
     (entry.categories || []).forEach((cid) => {
+      if (EXCLUDED_FROM_BREAKDOWN.has(cid)) return;
       categoryCounts[cid] = (categoryCounts[cid] || 0) + 1;
     });
   });
-  const totalCategoryTags = Object.values(categoryCounts).reduce((a, b) => a + b, 0);
-  const categoryBreakdown = Object.entries(categoryCounts)
+
+  const categoryTotals = Object.entries(categoryCounts)
     .map(([cid, count]) => {
       const cat = categories.find((c) => c.id === cid);
       if (!cat) return null;
-      return { id: cid, label: cat.label, color: cat.color, pct: Math.round((count / totalCategoryTags) * 100) };
+      return { id: cid, label: cat.label, color: cat.color, count };
     })
-    .filter(Boolean)
-    .sort((a, b) => b.pct - a.pct);
+    .filter(Boolean);
+  const totalCategoryTags = categoryTotals.reduce((sum, c) => sum + c.count, 0);
+
+  // Percentuali intere che sommano sempre esattamente 100: si arrotondano per
+  // difetto e i punti mancanti vanno alle categorie con il resto maggiore.
+  const categoryBreakdown = totalCategoryTags
+    ? (() => {
+        const rows = categoryTotals.map((c) => {
+          const exact = (c.count / totalCategoryTags) * 100;
+          return { ...c, pct: Math.floor(exact), remainder: exact - Math.floor(exact) };
+        });
+        let missing = 100 - rows.reduce((sum, c) => sum + c.pct, 0);
+        [...rows]
+          .sort((a, b) => b.remainder - a.remainder)
+          .forEach((row) => {
+            if (missing <= 0) return;
+            row.pct += 1;
+            missing -= 1;
+          });
+        return rows.sort((a, b) => b.pct - a.pct);
+      })()
+    : [];
 
   const categoryBreakdownBlock = categoryBreakdown.length
     ? `
@@ -242,16 +266,6 @@ export function buildParts({
     const points = routePointsFromList(mapExtra.locations || []);
     if (points.markers.length > 0) {
       const svg = buildTravelMapSvg(points, { title: tripTitle || "" });
-      const routeStops = [];
-      sortedDayEntries.forEach(([iso, entry]) => {
-        const place = entry.place;
-        if (place && (routeStops.length === 0 || routeStops[routeStops.length - 1].place !== place)) {
-          routeStops.push({ place, iso });
-        }
-      });
-      const routeHtml = routeStops
-        .map((s) => `<div class="stop"><div class="pt"></div><div class="sidx">${escapeHtml(s.iso)}</div><div class="sname">${escapeHtml(s.place)}</div></div>`)
-        .join("");
       mapSectionFull = `
 <section id="map">
   <div class="wrap">
@@ -261,9 +275,6 @@ export function buildParts({
     </div>
     <div class="map-frame">${svg}</div>
     <p class="lede" style="text-align:left">Schema indicativo delle tappe, in ordine di visita.</p>
-    <div class="route-line">
-      <div class="route-track">${routeHtml}</div>
-    </div>
   </div>
 </section>`;
     }
@@ -299,9 +310,8 @@ export function buildParts({
     : "";
 
   const daystrip = sortedDayEntries
-    .map(([iso], i) => {
-      const d = fromISO(iso);
-      const dayName = sortedDayEntries[i][1].place || "";
+    .map(([, entry], i) => {
+      const dayName = entry.place || "";
       return `<div class="daychip"><div class="dn">${String(i + 1).padStart(2, "0")}</div><div class="dp">${escapeHtml(dayName)}</div></div>`;
     })
     .join("");
