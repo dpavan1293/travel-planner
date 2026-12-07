@@ -19,7 +19,7 @@ const DUMMY_DATA = {
     "Volo interno A/R Giacarta–Luwuk, trasferimenti in auto, traghetti locali e barche tra le isole.",
   tips:
     "I voli intercontinentali A/R dall'Italia a Giacarta non sono inclusi. Il visto d'ingresso va fatto online prima del volo.",
-  coverImageUrl: "",
+  coverImageUrl: "https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=800&q=80",
   days: {
     "2026-08-18": {
       place: "Giacarta",
@@ -135,9 +135,9 @@ const DUMMY_DATA = {
       type: "map",
       title: "Mappa",
       locations: [
-        { name: "Giacarta", lat: -6.2088, lng: 106.8456 },
-        { name: "Luwuk", lat: -0.9472, lng: 122.7875 },
-        { name: "Salakan", lat: -1.3333, lng: 123.25 },
+        { name: "Giacarta", lat: -6.2088, lon: 106.8456 },
+        { name: "Luwuk", lat: -0.9472, lon: 122.7875 },
+        { name: "Salakan", lat: -1.3333, lon: 123.25 },
       ],
     },
   ],

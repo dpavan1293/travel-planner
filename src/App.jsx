@@ -244,9 +244,49 @@ const SHARED_STYLES = `
   }
   .modal-footnote { font-size: 11px; color: var(--muted); text-align: center; padding: 4px 12px 8px; margin: 0; }
   .modal-footnote a { color: var(--accent-dark); }
+  .template-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 10px;
+    padding: 4px 0 8px;
+  }
+  .template-option {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 14px 16px;
+    background: var(--paper, #fff);
+    border: 1px solid rgba(27,36,48,0.12);
+    border-radius: 12px;
+    color: var(--ink);
+    font-family: var(--font-text);
+    text-align: left;
+    cursor: pointer;
+    transition: border-color .15s, background .15s, box-shadow .15s;
+  }
+  .template-option:hover { border-color: var(--accent); }
+  .template-option.selected {
+    border-color: var(--accent);
+    background: rgba(46,111,142,0.10);
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+  .template-option-name { font-size: 14px; font-weight: 600; padding-right: 22px; }
+  .template-option-desc { font-size: 11.5px; line-height: 1.4; color: var(--muted); }
+  .template-option-check { position: absolute; top: 13px; right: 13px; color: var(--accent-dark); }
+  .template-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px 16px;
+    border-top: 1px solid rgba(0,0,0,0.06);
+  }
   @media (max-width: 480px) {
     .unsplash-grid { grid-template-columns: repeat(2, 1fr); }
     .modal-card { max-height: 85vh; }
+    .template-grid { grid-template-columns: 1fr; }
   }
 
   .tp-card {
@@ -527,7 +567,7 @@ const SHARED_STYLES = `
   .launcher-hero { display: flex; align-items: center; justify-content: center; gap: 26px; margin-bottom: 20px; }
   .launcher-toucan { width: 166px; height: auto; flex-shrink: 0; object-fit: contain; }
   .launcher-copy { max-width: 420px; padding-top: 40px; text-align: left; }
-  .launcher-content { width: 100%; max-width: 440px; margin: 0 auto; }
+  .launcher-content { width: 100%; max-width: 540px; margin: 0 auto; }
   .launcher-content.explore-mode { max-width: 780px; }
   .launcher-footer { margin-top: 44px; padding-top: 20px; border-top: 1px solid var(--glass-border); display: flex; flex-direction: column; align-items: center; gap: 14px; }
   .launcher-footer .back-link { margin: 0 auto; }
@@ -2771,38 +2811,43 @@ function PlannerView({ tripId, onBack, onTitleChange, onCoverChange, publicTripI
             <button className="cover-toggle-link" onClick={() => setShowSharePanel(false)}>Chiudi</button>
           </div>
         )}
-        {showTemplatePicker && (
-          <div className="share-panel no-print" style={{ gap: 16 }}>
-            <p className="field-label" style={{ marginBottom: 4 }}>Scegli il modello per l'export</p>
-            <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
-              {Object.entries(TEMPLATES).map(([key, tpl]) => (
-                <button
-                  key={key}
-                  className="export-btn"
-                  style={{
-                    flex: "1 1 140px",
-                    padding: "14px 16px",
-                    background: selectedTemplate === key ? "var(--lagoon)" : "var(--paper)",
-                    color: selectedTemplate === key ? "#fff" : "var(--ink)",
-                    border: `1px solid ${selectedTemplate === key ? "var(--lagoon)" : "var(--line)"}`,
-                    borderRadius: 10,
-                    cursor: "pointer",
-                    fontWeight: 500,
-                    fontSize: 14,
-                  }}
-                  onClick={() => setSelectedTemplate(key)}
-                >
-                  {tpl.name}
+        {showTemplatePicker && createPortal(
+          <div className="modal-overlay" onClick={() => setShowTemplatePicker(false)}>
+            <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+              <div className="modal-head">
+                <p className="modal-title">Esporta itinerario</p>
+                <button className="icon-btn" onClick={() => setShowTemplatePicker(false)} aria-label="Chiudi"><X size={18} /></button>
+              </div>
+              <div className="modal-body">
+                <p className="field-label" style={{ margin: "0 0 10px" }}>Scegli il modello per l'export</p>
+                <div className="template-grid">
+                  {Object.entries(TEMPLATES).map(([key, tpl]) => {
+                    const selected = selectedTemplate === key;
+                    return (
+                      <button
+                        key={key}
+                        type="button"
+                        className={`template-option${selected ? " selected" : ""}`}
+                        aria-pressed={selected}
+                        onClick={() => setSelectedTemplate(key)}
+                      >
+                        <span className="template-option-name">{tpl.name}</span>
+                        {tpl.description && <span className="template-option-desc">{tpl.description}</span>}
+                        {selected && <Check size={15} className="template-option-check" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+              <div className="template-modal-actions">
+                <button className="cover-toggle-link" onClick={() => setShowTemplatePicker(false)}>Annulla</button>
+                <button className="export-btn" onClick={() => doExport(selectedTemplate)}>
+                  <Printer size={14} /> Esporta
                 </button>
-              ))}
+              </div>
             </div>
-            <div style={{ display: "flex", gap: 10, marginTop: 8 }}>
-              <button className="export-btn" onClick={() => doExport(selectedTemplate)}>
-                <Printer size={14} /> Esporta
-              </button>
-              <button className="cover-toggle-link" onClick={() => setShowTemplatePicker(false)}>Annulla</button>
-            </div>
-          </div>
+          </div>,
+          document.body
         )}
         <input
           className="tp-title-input"

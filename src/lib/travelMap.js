@@ -438,7 +438,7 @@ export function buildTravelMapSvg(points, opts = {}) {
   const { markers, route } = points || {};
   if (!markers || !markers.length) return null;
 
-  const W = 1000;          // lato base del viewBox (formato quadrato)
+  const W = opts.size || 1000; // lato base del viewBox (formato quadrato)
   const title = opts.title || "";
 
   // 1) Longitudini continue (gestione antimeridiano).
@@ -519,9 +519,20 @@ export function buildTravelMapSvg(points, opts = {}) {
   // 8) Marker numerati + etichette.
   const ring = opts.markerRing ?? "var(--map-marker-ring, #2E6F8E)";
   const ringBg = opts.markerBg ?? "var(--map-marker-bg, #FFFFFF)";
+  const ringBgs = opts.markerBgs && opts.markerBgs.length ? opts.markerBgs : [ringBg];
   const numFill = opts.markerText ?? "var(--map-marker-text, #204F66)";
   const labelFill = opts.labelFill ?? "var(--map-label, #204F66)";
   const r = opts.markerRadius ?? "var(--map-marker-r, 11)";
+  const markerStrokeWidth = opts.markerStrokeWidth ?? 2.5;
+  const markerTextSize = opts.markerTextSize ?? 11;
+  const markerTextWeight = opts.markerTextWeight ?? 650;
+  const labelSize = opts.labelSize ?? 13;
+  const labelWeight = opts.labelWeight ? `font-weight:${opts.labelWeight};` : "";
+  const labelFont = opts.labelFont ? `font-family:${opts.labelFont};` : "";
+  const labelTransform = opts.labelTransform ?? "uppercase";
+  const labelLetterSpacing = opts.labelLetterSpacing ?? ".06em";
+  const labelStroke = opts.labelStroke ?? "#fff";
+  const labelStrokeWidth = opts.labelStrokeWidth ?? 3.5;
 
   const markerGroup = markers.map((m, i) => {
     const [cx, cy] = markerPx[i];
@@ -530,11 +541,12 @@ export function buildTravelMapSvg(points, opts = {}) {
     const tx = left ? cx - 22 : cx + 22;
     const anchor = left ? "end" : "start";
     const label = shortLabel(m.name) || `Destinazione ${i + 1}`;
+    const markerBg = ringBgs[i % ringBgs.length];
     return `
       <g class="tm-marker">
-        <circle class="tm-marker-dot" cx="${x}" cy="${y}" r="${r}" style="fill:${ringBg};stroke:${ring};stroke-width:2.5" />
-        <text class="tm-marker-num" x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" style="fill:${numFill};font-weight:650;font-size:11px">${i + 1}</text>
-        <text class="tm-label" x="${F(tx)}" y="${y}" text-anchor="${anchor}" dominant-baseline="central" style="fill:${labelFill};font-size:13px;letter-spacing:.06em;text-transform:uppercase;stroke:#fff;stroke-width:3.5;stroke-linejoin:round;paint-order:stroke">${escapeXml(label)}</text>
+        <circle class="tm-marker-dot" cx="${x}" cy="${y}" r="${r}" style="fill:${markerBg};stroke:${ring};stroke-width:${markerStrokeWidth}" />
+        <text class="tm-marker-num" x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" style="fill:${numFill};font-weight:${markerTextWeight};font-size:${markerTextSize}px">${i + 1}</text>
+        <text class="tm-label" x="${F(tx)}" y="${y}" text-anchor="${anchor}" dominant-baseline="central" style="${labelFont}fill:${labelFill};font-size:${labelSize}px;letter-spacing:${labelLetterSpacing};text-transform:${labelTransform};${labelWeight}stroke:${labelStroke};stroke-width:${labelStrokeWidth};stroke-linejoin:round;paint-order:stroke">${escapeXml(label)}</text>
       </g>`;
   }).join("");
 

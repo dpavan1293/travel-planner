@@ -36,11 +36,250 @@ export const DEFAULT_EXTRA_META = { label: "Scheda", color: "#7A7566" };
 export const MONTHS = ["Gennaio","Febbraio","Marzo","Aprile","Maggio","Giugno","Luglio","Agosto","Settembre","Ottobre","Novembre","Dicembre"];
 export const WEEKDAYS = ["Lun","Mar","Mer","Gio","Ven","Sab","Dom"];
 export const WEEKDAYS_SHORT = ["lun","mar","mer","gio","ven","sab","dom"];
+export const WEEKDAYS_LONG = ["Domenica","Lunedì","Martedì","Mercoledì","Giovedì","Venerdì","Sabato"];
 
 export function pad(n) { return String(n).padStart(2, "0"); }
 export function toISO(d) { return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
 export function fromISO(iso) { const [y, m, d] = iso.split("-").map(Number); return new Date(y, m - 1, d); }
 export function escapeHtml(s) { return String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+
+// ---------- helper condivisi dai template editoriali ----------
+const SEASONS = ["Inverno","Inverno","Primavera","Primavera","Primavera","Estate","Estate","Estate","Autunno","Autunno","Autunno","Inverno"];
+const NUMBER_WORDS = ["", "una", "due", "tre", "quattro", "cinque", "sei", "sette", "otto", "nove", "dieci"];
+
+function luxuryShortDate(d) {
+  return `${d.getDate()} ${MONTHS[d.getMonth()].slice(0, 3).toLowerCase()}`;
+}
+
+function luxuryMonthYearRange(fd, ld) {
+  const m1 = MONTHS[fd.getMonth()], y1 = fd.getFullYear();
+  const m2 = MONTHS[ld.getMonth()], y2 = ld.getFullYear();
+  if (m1 === m2 && y1 === y2) return `${m1} ${y1}`;
+  if (y1 === y2) return `${m1} — ${m2} ${y1}`;
+  return `${m1} ${y1} — ${m2} ${y2}`;
+}
+
+function luxuryTitleMarkup(raw) {
+  const title = String(raw || "").trim() || "Il mio viaggio";
+  const dash = title.match(/^(.+?)\s+[–—]\s+(.+)$/);
+  if (dash) return `${escapeHtml(dash[1])}<br><i>${escapeHtml(dash[2])}</i>`;
+  const amp = title.match(/^(.+?)\s*&\s*(.+)$/);
+  if (amp) return `${escapeHtml(amp[1])}<br><i>&amp;</i> ${escapeHtml(amp[2])}`;
+  const colon = title.match(/^(.+?):\s*(.+)$/);
+  if (colon) return `${escapeHtml(colon[1])}<br><i>${escapeHtml(colon[2])}</i>`;
+  return escapeHtml(title);
+}
+
+function euroNumber(value) {
+  const match = String(value || "").match(/-?\d[\d.,]*/);
+  if (!match) return 0;
+  const normalized = match[0]
+    .replace(/\.(?=\d{3}(?:\D|$))/g, "")
+    .replace(/,/g, ".");
+  const parsed = parseFloat(normalized);
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+
+function euroFormat(n) {
+  return new Intl.NumberFormat("it-IT", { maximumFractionDigits: 2, useGrouping: true }).format(n);
+}
+
+function luxuryCoordLabel(p) {
+  return `${Math.abs(p.lat).toFixed(2)}° ${p.lat >= 0 ? "N" : "S"} · ${Math.abs(p.lon).toFixed(2)}° ${p.lon >= 0 ? "E" : "O"}`;
+}
+
+function normalizeLocation(loc) {
+  if (!loc) return null;
+  const lat = Number(loc.lat);
+  const lon = Number(loc.lon ?? loc.lng);
+  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+  return { ...loc, lat, lon };
+}
+
+// Estrae le tappe principali dalle giornate, saltando partenze, ritorni e
+// località ripetute consecutive. Usato dai template luxury e fun.
+function routeStopsFromEntries(entries) {
+  const stops = [];
+  let last = "";
+  for (const [iso, entry] of entries) {
+    const rawPlace = String(entry.place || "").trim();
+    if (!rawPlace) continue;
+    const stop = rawPlace.split(/\s*(?:->|→)\s*/).pop().trim().replace(/^Arrivo\s+/i, "");
+    if (!stop || /partenza|^casa$|ritorno/i.test(stop) || stop === last) continue;
+    stops.push({ name: stop, date: iso });
+    last = stop;
+  }
+  return stops;
+}
+
+function costRowsFromExtras(extras) {
+  const rows = [];
+  (extras || []).filter((e) => e.type === "costs").forEach((e) => {
+    (e.lines || []).forEach((l) => {
+      const desc = String(l.desc || "").trim();
+      const value = String(l.value || "").trim();
+      if (desc || value) rows.push({ desc: desc || "Voce", value: value || "—" });
+    });
+  });
+  return rows;
+}
+
+function flightItemsFromExtras(extras) {
+  const items = [];
+  (extras || []).filter((e) => e.type === "flight").forEach((e) => {
+    (e.flights || []).forEach((f) => {
+      if (f.number || f.airline || f.depCity || f.arrCity) items.push(f);
+    });
+  });
+  return items;
+}
+
+// Mappa geografica in stile luxury: carta naturale (Natural Earth), tracciato
+// dorato sottile e tappe numerate con etichette in corsivo.
+function luxuryMapSvg(locations) {
+  const points = routePointsFromList((locations || []).map(normalizeLocation).filter(Boolean));
+  if (!points.markers.length) return "";
+
+  return buildTravelMapSvg(points, {
+    size: 400,
+    seaFill: "var(--deep)",
+    landFill: "var(--bg)",
+    coastStroke: "rgba(156,127,77,.5)",
+    lakeFill: "rgba(156,127,77,.18)",
+    lakeLabelFill: "var(--gold)",
+    borderStroke: "rgba(122,114,102,.4)",
+    borderDisputedStroke: "rgba(156,127,77,.4)",
+    cityDotFill: "#b39b6e",
+    cityLabelFill: "var(--mute)",
+    routeStroke: "var(--gold)",
+    routeCasing: "rgba(156,127,77,.16)",
+    routeWidth: 1.6,
+    routeDash: "1 7",
+    markerRing: "var(--gold)",
+    markerBg: "var(--bg)",
+    markerText: "var(--gold)",
+    markerRadius: 10,
+    markerStrokeWidth: 1.4,
+    markerTextSize: 9,
+    markerTextWeight: 500,
+    labelFill: "var(--ink)",
+    labelSize: 17,
+    labelWeight: 400,
+    labelFont: "'Cormorant Garamond',Georgia,serif",
+    labelTransform: "none",
+    labelLetterSpacing: ".01em",
+    labelStroke: "var(--bg)",
+    labelStrokeWidth: 4,
+  });
+}
+
+// ---------- helper del template "fun" ----------
+
+// Etichette di riserva per le categorie usate dal design fun ma non presenti
+// necessariamente in CATEGORIES (es. "natura" nel file originale).
+const FUN_CATEGORY_LABELS = {
+  cultura: "Cultura",
+  natura: "Natura",
+  mare: "Mare",
+  citta: "Città",
+  trasferimento: "Trasferimento",
+  animali: "Animali",
+  avventura: "Avventura",
+};
+
+function funTitleMarkup(raw) {
+  const title = String(raw || "").trim() || "Il mio viaggio";
+  const amp = title.match(/^(.+?)\s*&\s*(.+)$/);
+  if (amp) {
+    return `${escapeHtml(amp[1])}<br><em>&amp;</em><span class="o">${escapeHtml(amp[2])}</span>`;
+  }
+  const dash = title.match(/^(.+?)\s+[–—]\s+(.+)$/);
+  if (dash) return `${escapeHtml(dash[1])}<br><em>${escapeHtml(dash[2])}</em>`;
+  const colon = title.match(/^(.+?):\s*(.+)$/);
+  if (colon) return `${escapeHtml(colon[1])}<br><em>${escapeHtml(colon[2])}</em>`;
+  return escapeHtml(title);
+}
+
+function funDateChip(d) {
+  return `${d.getDate()} ${MONTHS[d.getMonth()].slice(0, 3).toUpperCase()}`;
+}
+
+function funRangeLabel(fd, ld) {
+  if (!fd || !ld) return "Date da definire";
+  const left = funDateChip(fd);
+  const right = funDateChip(ld);
+  if (toISO(fd) === toISO(ld)) return left;
+  if (fd.getFullYear() === ld.getFullYear()) return `${left} — ${right}`;
+  return `${left} ${fd.getFullYear()} — ${right} ${ld.getFullYear()}`;
+}
+
+function funDayShort(d) {
+  return `${WEEKDAYS_SHORT[(d.getDay() + 6) % 7]} ${MONTHS[d.getMonth()].slice(0, 3).toLowerCase()}`;
+}
+
+function funDayLong(d) {
+  return `${WEEKDAYS_LONG[d.getDay()].toLowerCase()} ${d.getDate()} ${MONTHS[d.getMonth()].toLowerCase()}`;
+}
+
+function funCountryInfo(locations, country) {
+  const fromLocations = (locations || [])
+    .map((l) => String(l.name || "").split(",").pop().trim())
+    .filter(Boolean);
+  let count = new Set(fromLocations.map((n) => n.toLowerCase())).size;
+  if (!count && String(country || "").trim()) {
+    const parts = String(country).split(/,|&| e /i).map((s) => s.trim()).filter(Boolean);
+    count = new Set(parts.map((p) => p.toLowerCase())).size || 1;
+  }
+  return { count, label: count === 1 ? "Paese" : "Paesi" };
+}
+
+function funGoogleMaps(p) {
+  const lat = Number(p.lat);
+  const lon = Number(p.lon ?? p.lng);
+  if (Number.isFinite(lat) && Number.isFinite(lon)) {
+    return `https://www.google.com/maps?q=${lat},${lon}`;
+  }
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name || "")}`;
+}
+
+// Mappa geografica in stile fun: mari colorati (Natural Earth), confini marcati
+// e tappe numerate con i colori pastello del template.
+function funMapSvg(locations) {
+  const points = routePointsFromList((locations || []).map(normalizeLocation).filter(Boolean));
+  if (!points.markers.length) return "";
+
+  return buildTravelMapSvg(points, {
+    size: 400,
+    seaFill: "var(--sea)",
+    landFill: "var(--card)",
+    coastStroke: "rgba(27,26,23,.55)",
+    lakeFill: "var(--sea)",
+    lakeLabelFill: "var(--teal)",
+    borderStroke: "rgba(27,26,23,.35)",
+    borderDisputedStroke: "rgba(27,26,23,.25)",
+    cityDotFill: "var(--pap)",
+    cityLabelFill: "var(--mute)",
+    routeStroke: "var(--ink)",
+    routeCasing: "rgba(255,250,240,.9)",
+    routeWidth: 3,
+    routeDash: "2 9",
+    markerRing: "var(--ink)",
+    markerBgs: ["#ffc531", "#ff6b35", "#d6ef5c", "#ffb3c7", "#cdbcff"],
+    markerText: "#1b1a17",
+    markerRadius: 14,
+    markerStrokeWidth: 2.5,
+    markerTextSize: 13,
+    markerTextWeight: 800,
+    labelFill: "var(--ink)",
+    labelSize: 16,
+    labelWeight: 800,
+    labelFont: "'Bricolage Grotesque',system-ui,sans-serif",
+    labelTransform: "none",
+    labelLetterSpacing: ".01em",
+    labelStroke: "var(--card)",
+    labelStrokeWidth: 4,
+  });
+}
 
 // Icone SVG (stroke, 24x24) usate nel documento HTML esportato — non possiamo usare i componenti
 // lucide-react lì dentro perché è markup statico, quindi ne teniamo una versione disegnata a mano per tipo.
@@ -354,6 +593,302 @@ export function buildParts({
     ? `Fonte itinerario · <a href="${escapeHtml(sourceUrl)}" target="_blank" rel="noopener">${escapeHtml(sourceUrl.replace("https://", ""))}</a>`
     : "";
 
+  // --- Luxury-specific parts ---
+
+  const firstDay = sortedDayEntries.length ? fromISO(sortedDayEntries[0][0]) : null;
+  const lastDay = sortedDayEntries.length ? fromISO(sortedDayEntries[sortedDayEntries.length - 1][0]) : null;
+
+  let luxuryMetaDates = "Da definire";
+  if (firstDay && lastDay) {
+    if (toISO(firstDay) === toISO(lastDay)) {
+      luxuryMetaDates = luxuryShortDate(firstDay);
+    } else if (firstDay.getFullYear() === lastDay.getFullYear()) {
+      luxuryMetaDates = `${luxuryShortDate(firstDay)} — ${luxuryShortDate(lastDay)}`;
+    } else {
+      luxuryMetaDates = `${luxuryShortDate(firstDay)} ${firstDay.getFullYear()} — ${luxuryShortDate(lastDay)} ${lastDay.getFullYear()}`;
+    }
+  }
+
+  const luxuryYear = firstDay ? firstDay.getFullYear() : "";
+  const luxurySeason = firstDay ? SEASONS[firstDay.getMonth()] : "";
+  const luxuryBarRight = luxurySeason ? `Travel journal · ${luxurySeason} ${luxuryYear}` : "Travel journal";
+  const luxuryEyebrow = luxuryYear
+    ? `Tucano Travel ${luxuryYear}`
+    : escapeHtml(continent || country || "Itinerario di viaggio");
+  const luxuryMetaDuration = nDays ? `${nDays} ${nDays === 1 ? "giorno" : "giorni"}` : "—";
+  const luxuryMetaCountry = escapeHtml(country || continent || "Il viaggio");
+  const luxuryMetaCountryLabel = country ? "La destinazione" : continent ? "Il continente" : "Un solo viaggio";
+
+  const luxuryLead = description ? `<p class="lead">${escapeHtml(description)}</p>` : "";
+
+  // La copertina riempie l'arco della testata; la forma a cupola è affidata al
+  // ritaglio CSS (border-radius + overflow:hidden), così resta identica a ogni larghezza.
+  const luxuryCover = String(coverImageUrl || "").trim();
+  const luxuryHeroArt = `<figure class="art-arch">
+ ${luxuryCover ? `<img src="${escapeHtml(luxuryCover)}" alt="${escapeHtml(tripTitle || "Copertina del viaggio")}" onerror="this.style.display='none'">` : ""}
+ <span class="art-fallback" aria-hidden="true">Tucano<br><em>Travel</em></span>
+</figure>`;
+
+  const luxuryStops = routeStopsFromEntries(sortedDayEntries);
+
+  const luxuryRouteStops = luxuryStops.map((s, i) => {
+    const d = fromISO(s.date);
+    return `<article class="stop"><div class="n">${pad(i + 1)}</div><h3>${escapeHtml(s.name)}</h3><p>${d.getDate()} ${MONTHS[d.getMonth()].toLowerCase()}</p></article>`;
+  }).join("");
+  const luxuryStopWord = luxuryStops.length === 1 ? "tappa" : "tappe";
+  const luxuryStopCount = NUMBER_WORDS[luxuryStops.length] || String(luxuryStops.length);
+  const luxuryRouteSection = luxuryStops.length
+    ? `
+ <section>
+  <div class="sh"><div><span class="lbl">Il percorso</span><h2>Un viaggio, <i>${luxuryStopCount} ${luxuryStopWord}</i></h2></div><p>Le tappe che compongono l'itinerario, nell'ordine in cui le vivremo.</p></div>
+  <div class="route">${luxuryRouteStops}</div>
+ </section>`
+    : "";
+
+  const luxuryDays = sortedDayEntries.map(([iso, entry]) => {
+    const d = fromISO(iso);
+    const place = String(entry.place || "").trim().replace(/\s*(?:->|→)\s*/g, " → ");
+    const activities = (entry.activities || []).filter((a) => String(a || "").trim());
+    const cats = (entry.categories || [])
+      .map((cid) => (categories.find((c) => c.id === cid) || {}).label)
+      .filter(Boolean);
+    return `<article class="day">
+ <div class="dl"><div class="no">${pad(d.getDate())}</div><small>${WEEKDAYS_LONG[d.getDay()]} · ${MONTHS[d.getMonth()].toLowerCase()}</small></div>
+ <div class="dr">
+  ${place ? `<h3>${escapeHtml(place)}</h3>` : ""}
+  ${activities.length ? `<ul>${activities.map((a) => `<li>${escapeHtml(a)}</li>`).join("")}</ul>` : `<p class="muted">Nessuna attività in programma</p>`}
+  ${cats.length ? `<div class="cat">${cats.map((c) => escapeHtml(c)).join(" · ")}</div>` : ""}
+  ${entry.accommodation ? `<div class="stay"><span>Alloggio</span>${escapeHtml(entry.accommodation)}</div>` : ""}
+ </div>
+</article>`;
+  }).join("") || `<p class="muted">Nessuna giornata pianificata.</p>`;
+
+  const luxuryMapExtra = (extras || []).find((extra) => extra.type === "map");
+  const luxuryLocations = luxuryMapExtra
+    ? (luxuryMapExtra.locations || []).map(normalizeLocation).filter(Boolean)
+    : [];
+  let luxuryMapSection = "";
+  if (luxuryLocations.length) {
+    const placeList = luxuryLocations.map((l, i) => {
+      return `<div class="p"><i>${pad(i + 1)}</i><div><strong>${escapeHtml(l.name || "Tappa")}</strong><small>${luxuryCoordLabel(l)}</small></div></div>`;
+    }).join("");
+    luxuryMapSection = `
+ <section>
+  <div class="sh"><div><span class="lbl">Geografia</span><h2>Sulla <i>mappa</i></h2></div><p>La sequenza mostra le tappe principali del percorso.</p></div>
+  <div class="mapgrid"><div class="mapbox">${luxuryMapSvg(luxuryLocations)}</div><div class="pl">${placeList}</div></div>
+ </section>`;
+  }
+
+  const luxuryCostRows = costRowsFromExtras(extras);
+  let luxuryBudgetSection = "";
+  if (luxuryCostRows.length) {
+    const total = luxuryCostRows.reduce((sum, l) => sum + euroNumber(l.value), 0);
+    const totalText = total > 0 ? `<sup>€</sup>${euroFormat(total)}` : "—";
+    const budgetRows = luxuryCostRows
+      .map((l) => `<div><span>${escapeHtml(l.desc)}</span><b>${escapeHtml(l.value)}</b></div>`)
+      .join("") + (total > 0 ? `<div><span>Stima complessiva</span><b>€ ${euroFormat(total)}</b></div>` : "");
+    luxuryBudgetSection = `
+ <section>
+  <div class="sh" style="margin-bottom:40px"><div><span class="lbl">Investimento</span><h2>Il <i>budget</i></h2></div></div>
+  <div class="bud">
+   <div><span class="lbl">Budget indicativo a persona</span><div class="fig">${totalText}</div><p>Stima indicativa a persona. Il costo effettivo dipenderà da prenotazioni, stagione e scelte delle strutture.</p></div>
+   <div class="tb">${budgetRows}</div>
+  </div>
+  <p class="note">Le voci riprendono la scheda Costi dell'itinerario.</p>
+ </section>`;
+  }
+
+  const luxuryFlightItems = flightItemsFromExtras(extras);
+  const luxuryFlightHtml = luxuryFlightItems.length
+    ? `<div class="xblock"><h3>Voli</h3><div class="xflights">${luxuryFlightItems.map((f) => `
+      <div class="xflight">
+        <div class="xflight-meta">${[f.number, f.airline].filter(Boolean).map((v) => escapeHtml(v)).join(" · ") || "Volo"}</div>
+        <div class="xflight-route">
+          <span><strong>${escapeHtml(f.depCity) || "—"}</strong>${f.depTime ? `<em>${escapeHtml(f.depTime)}</em>` : ""}</span>
+          <span class="xarrow">→</span>
+          <span><strong>${escapeHtml(f.arrCity) || "—"}</strong>${f.arrTime ? `<em>${escapeHtml(f.arrTime)}</em>` : ""}</span>
+        </div>
+      </div>`).join("")}</div></div>`
+    : "";
+
+  const luxuryListBlocks = (extras || [])
+    .filter((e) => e.type !== "costs" && e.type !== "map" && e.type !== "flight")
+    .map((e) => {
+      const meta = EXTRA_META.find((t) => t.id === e.type) || DEFAULT_EXTRA_META;
+      const lines = (e.lines || []).filter((l) => String(l.text || "").trim());
+      if (!lines.length) return "";
+      const isPacking = e.type === "packing";
+      return `<div class="xblock"><h3>${escapeHtml(e.title || meta.label)}</h3><ul class="xlist">${lines.map((l) => `<li>${isPacking ? `<span class="chk${l.done ? " done" : ""}"></span>` : ""}<span>${escapeHtml(l.text)}</span></li>`).join("")}</ul></div>`;
+    })
+    .join("");
+
+  const luxuryTips = tips
+    ? `<blockquote class="xquote"><span class="lbl">Buono a sapersi</span><p>${escapeHtml(tips)}</p></blockquote>`
+    : "";
+  const luxuryExtraBlocks = `${luxuryFlightHtml}${luxuryListBlocks}`;
+  const luxuryExtrasSection = luxuryExtraBlocks || luxuryTips
+    ? `
+ <section>
+  <div class="sh"><div><span class="lbl">Da sapere</span><h2>Prima di <i>partire</i></h2></div><p>Voli, note e indicazioni pratiche per affrontare il viaggio con serenità.</p></div>
+  ${luxuryExtraBlocks ? `<div class="xgrid">${luxuryExtraBlocks}</div>` : ""}
+  ${luxuryTips}
+ </section>`
+    : "";
+
+  const luxuryFooterRange = firstDay && lastDay ? luxuryMonthYearRange(firstDay, lastDay) : "";
+  const luxuryFooterLine = [escapeHtml(tripTitle || "Il mio viaggio"), "Tucano Travel", escapeHtml(luxuryFooterRange)].filter(Boolean).join(" · ");
+
+  // --- Fun-specific parts ---
+
+  const funStops = routeStopsFromEntries(sortedDayEntries);
+  const funYear = firstDay ? firstDay.getFullYear() : "";
+  const funSeason = firstDay ? SEASONS[firstDay.getMonth()] : "";
+  const funKicker = funSeason ? `✦ Travel journal · ${funSeason} ${funYear}` : "✦ Travel journal";
+  const funTitle = funTitleMarkup(tripTitle);
+  const funDateRange = funRangeLabel(firstDay, lastDay);
+  const funDuration = nDays ? `${nDays} ${nDays === 1 ? "giorno" : "giorni"}` : "—";
+
+  const funMapLocations = mapExtra
+    ? (mapExtra.locations || []).filter((l) => l && String(l.name || "").trim())
+    : [];
+  const funGeoLocations = funMapLocations.map(normalizeLocation).filter(Boolean);
+  const funCountry = funCountryInfo(funMapLocations, country);
+  const funCountries = funCountry.count ? `${funCountry.count} ${funCountry.label}` : "Un viaggio";
+
+  let funLeadText = String(description || "").trim();
+  if (!funLeadText && funStops.length && nDays) {
+    const names = funStops.map((s) => s.name);
+    const where = names.length > 1 ? `tra ${names[0]} e ${names[names.length - 1]}` : `a ${names[0]}`;
+    funLeadText = `Un itinerario di ${nDays} ${nDays === 1 ? "giorno" : "giorni"} ${where}, da vivere senza fretta.`;
+  }
+  const funLead = funLeadText ? `<p class="lead">${escapeHtml(funLeadText)}</p>` : "";
+
+  // La copertina riempie l'arco della testata; la forma a cupola è affidata al
+  // ritaglio CSS (border-radius + overflow:hidden), così resta identica a ogni larghezza.
+  const funCover = String(coverImageUrl || "").trim();
+  const funArch = `<div class="arch">
+ ${funCover ? `<img src="${escapeHtml(funCover)}" alt="${escapeHtml(tripTitle || "Copertina del viaggio")}" onerror="this.style.display='none'">` : ""}
+ <span class="arch-fallback" aria-hidden="true">Tucano<br><em>Travel</em></span>
+</div>`;
+
+  const funBadgeText = `TUCANO TRAVEL${funYear ? ` ${funYear}` : ""} · TUCANO TRAVEL${funYear ? ` ${funYear}` : ""} ·`;
+  const funHeroArt = `${funArch}
+<svg class="badge" viewBox="0 0 120 120" aria-hidden="true"><defs><path id="fun-badge-circle" d="M60 60m-44 0a44 44 0 1 1 88 0a44 44 0 1 1-88 0"/></defs><circle cx="60" cy="60" r="58" fill="#d6ef5c" stroke="#1b1a17" stroke-width="3"/><text font-family="Bricolage Grotesque,sans-serif" font-weight="800" font-size="13.5" letter-spacing="2" fill="#1b1a17"><textPath href="#fun-badge-circle">${funBadgeText}</textPath></text><text x="60" y="70" text-anchor="middle" font-size="30">🌴</text></svg>
+<span class="sticker" style="right:20px;bottom:-14px;transform:rotate(-10deg)">✈️</span>`;
+
+  const funMarqueeBits = `${funStops.map((s) => `${escapeHtml(s.name)}<span>✦</span>`).join("")}Tucano Travel${funYear ? ` ${funYear}` : ""}<span>✦</span>`;
+  const funMarquee = funMarqueeBits.repeat(2);
+
+  const funStopWord = funStops.length === 1 ? "tappa" : "tappe";
+  const funStopCount = NUMBER_WORDS[funStops.length] || String(funStops.length);
+  const funRouteStops = funStops.map((s, i) => {
+    const d = fromISO(s.date);
+    return `<article class="stop"><div class="n">${pad(i + 1)}</div><h3>${escapeHtml(s.name)}</h3><p>${funDayLong(d)}</p></article>`;
+  }).join("");
+  const funRouteSection = funStops.length
+    ? `
+ <section id="route">
+  <div class="sh"><h2>Un viaggio,<br><em>${funStopCount} ${funStopWord}</em></h2><p>Le tappe principali, nell'ordine in cui le vivremo.</p></div>
+  <div class="rail">${funRouteStops}</div>
+ </section>`
+    : "";
+
+  const funDays = sortedDayEntries.map(([iso, entry]) => {
+    const d = fromISO(iso);
+    const place = String(entry.place || "").trim().replace(/\s*(?:->|→)\s*/g, " → ");
+    const activities = (entry.activities || []).filter((a) => String(a || "").trim());
+    const cats = (entry.categories || []).filter(Boolean);
+    const labels = cats.map((cid) => {
+      const cat = categories.find((c) => c.id === cid);
+      return cat ? cat.label : (FUN_CATEGORY_LABELS[cid] || cid);
+    });
+    const dayClass = cats.length && ["cultura", "natura", "mare", "citta", "trasferimento", "animali", "avventura"].includes(cats[0])
+      ? cats[0]
+      : "none";
+    return `<article class="day ${dayClass}">
+ <div class="dn"><b>${d.getDate()}</b><span>${funDayShort(d)}</span></div>
+ <h3>${escapeHtml(place || "Tappa")}</h3>
+ ${activities.length ? `<ul>${activities.map((a) => `<li>${escapeHtml(a)}</li>`).join("")}</ul>` : `<p class="muted">Nessuna attività in programma</p>`}
+ ${entry.accommodation ? `<p class="stay"><span>Alloggio</span>${escapeHtml(entry.accommodation)}</p>` : ""}
+ ${labels.length ? `<div class="tg">${labels.map((label) => `<i>${escapeHtml(label)}</i>`).join("")}</div>` : ""}
+</article>`;
+  }).join("") || `<p class="muted">Nessuna giornata pianificata.</p>`;
+
+  let funMapSection = "";
+  if (funMapLocations.length) {
+    const list = funMapLocations.map((p, i) => {
+      const fullName = String(p.name || "Tappa").trim();
+      const name = fullName.split(",")[0].trim() || "Tappa";
+      const rest = fullName.split(",").slice(1).join(",").trim();
+      return `<a href="${escapeHtml(funGoogleMaps(p))}" target="_blank" rel="noopener"><b>${i + 1}</b><div><strong>${escapeHtml(name)}</strong><small>${escapeHtml(rest || "Apri su Google Maps")} ↗</small></div></a>`;
+    }).join("");
+    const svg = funMapSvg(funGeoLocations);
+    funMapSection = `
+ <section id="map">
+  <div class="sh"><h2>Sulla <em>mappa</em></h2><p>La sequenza mostra le tappe principali del percorso. Tocca una località per aprirla su Google Maps.</p></div>
+  ${svg ? `<div class="mapbox"><div class="mapcard">${svg}</div><div class="list">${list}</div></div>` : `<div class="mapbox" style="grid-template-columns:1fr"><div class="list">${list}</div></div>`}
+ </section>`;
+  }
+
+  const funCostRows = costRowsFromExtras(extras);
+  let funBudgetSection = "";
+  if (funCostRows.length) {
+    const total = funCostRows.reduce((sum, l) => sum + euroNumber(l.value), 0);
+    const totalText = total > 0 ? `€ ${euroFormat(total)}` : "—";
+    const rows = funCostRows
+      .map((l) => `<div class="row"><span>${escapeHtml(l.desc)}</span><b>${escapeHtml(l.value)}</b></div>`)
+      .join("") + (total > 0 ? `<div class="row"><span>Stima complessiva</span><b>€ ${euroFormat(total)}</b></div>` : "");
+    funBudgetSection = `
+ <section id="budget">
+  <div class="sh"><h2>Il <em>budget</em></h2></div>
+  <div class="bud">
+   <div class="big"><small>Budget indicativo a persona</small><strong>${totalText}</strong><p>Stima centrale per il viaggio. Il costo effettivo dipenderà da prenotazioni, stagione e scelte delle strutture.</p></div>
+   <div class="rows">${rows}</div>
+  </div>
+  <p class="note">Le voci riprendono la scheda Costi dell'itinerario.</p>
+ </section>`;
+  }
+
+  const funFlightItems = flightItemsFromExtras(extras);
+  const funFlightHtml = funFlightItems.length
+    ? `<div class="xcard"><h3>Voli</h3><div class="xflights">${funFlightItems.map((f) => `
+      <div class="xflight">
+        <div class="xflight-meta">${[f.number, f.airline].filter(Boolean).map((v) => escapeHtml(v)).join(" · ") || "Volo"}</div>
+        <div class="xflight-route">
+          <span><strong>${escapeHtml(f.depCity) || "—"}</strong>${f.depTime ? `<em>${escapeHtml(f.depTime)}</em>` : ""}</span>
+          <span class="xarrow">→</span>
+          <span><strong>${escapeHtml(f.arrCity) || "—"}</strong>${f.arrTime ? `<em>${escapeHtml(f.arrTime)}</em>` : ""}</span>
+        </div>
+      </div>`).join("")}</div></div>`
+    : "";
+
+  const funListBlocks = (extras || [])
+    .filter((e) => e.type !== "costs" && e.type !== "map" && e.type !== "flight")
+    .map((e) => {
+      const meta = EXTRA_META.find((t) => t.id === e.type) || DEFAULT_EXTRA_META;
+      const lines = (e.lines || []).filter((l) => String(l.text || "").trim());
+      if (!lines.length) return "";
+      const isPacking = e.type === "packing";
+      return `<div class="xcard"><h3>${escapeHtml(e.title || meta.label)}</h3><ul class="xlist">${lines.map((l) => `<li>${isPacking ? `<span class="chk${l.done ? " done" : ""}"></span>` : `<span class="dot"></span>`}<span>${escapeHtml(l.text)}</span></li>`).join("")}</ul></div>`;
+    })
+    .join("");
+
+  const funTips = tips
+    ? `<blockquote class="xquote"><span class="xlbl">Buono a sapersi</span><p>${escapeHtml(tips)}</p></blockquote>`
+    : "";
+  const funExtraBlocks = `${funFlightHtml}${funListBlocks}`;
+  const funExtrasSection = funExtraBlocks || funTips
+    ? `
+ <section id="extras">
+  <div class="sh"><h2>Prima di <em>partire</em></h2><p>Voli, note e indicazioni pratiche per affrontare il viaggio con serenità.</p></div>
+  ${funExtraBlocks ? `<div class="xgrid">${funExtraBlocks}</div>` : ""}
+  ${funTips}
+ </section>`
+    : "";
+
+  const funFooterRange = firstDay && lastDay ? luxuryMonthYearRange(firstDay, lastDay) : "";
+  const funFooterLine = [escapeHtml(tripTitle || "Il mio viaggio"), "Tucano Travel", escapeHtml(funFooterRange)].filter(Boolean).join(" · ");
+
   return {
     title: tripTitle || "Il mio viaggio",
     coverStyle,
@@ -377,6 +912,37 @@ export function buildParts({
     tipsStyle,
     mapSectionFull,
     footerSrc,
+    // Luxury-specific
+    luxuryHeroArt,
+    luxuryBarRight,
+    luxuryEyebrow,
+    luxuryTitle: luxuryTitleMarkup(tripTitle),
+    luxuryLead,
+    luxuryMetaDates,
+    luxuryMetaDuration,
+    luxuryMetaCountry,
+    luxuryMetaCountryLabel,
+    luxuryRouteSection,
+    luxuryDays,
+    luxuryMapSection,
+    luxuryBudgetSection,
+    luxuryExtrasSection,
+    luxuryFooterLine,
+    // Fun-specific
+    funKicker,
+    funTitle,
+    funLead,
+    funDateRange,
+    funDuration,
+    funCountries,
+    funHeroArt,
+    funMarquee,
+    funRouteSection,
+    funDays,
+    funMapSection,
+    funBudgetSection,
+    funExtrasSection,
+    funFooterLine,
   };
 }
 
@@ -408,5 +974,35 @@ export function renderExportTemplate(template, parts) {
   if (parts.tipsStyle !== undefined) html = insert(html, "{{TIPS_STYLE}}", parts.tipsStyle);
   if (parts.mapSectionFull !== undefined) html = insert(html, "{{MAP_SECTION}}", parts.mapSectionFull);
   if (parts.footerSrc !== undefined) html = insert(html, "{{FOOTER_SRC}}", parts.footerSrc);
+  if (parts.luxuryHeroArt !== undefined) html = insert(html, "{{LUXURY_HERO_ART}}", parts.luxuryHeroArt);
+  if (parts.luxuryBarRight !== undefined) html = insert(html, "{{LUXURY_BAR_RIGHT}}", parts.luxuryBarRight);
+  if (parts.luxuryEyebrow !== undefined) html = insert(html, "{{LUXURY_EYEBROW}}", parts.luxuryEyebrow);
+  if (parts.luxuryTitle !== undefined) html = insert(html, "{{LUXURY_TITLE}}", parts.luxuryTitle);
+  if (parts.luxuryLead !== undefined) html = insert(html, "{{LUXURY_LEAD}}", parts.luxuryLead);
+  if (parts.luxuryMetaDates !== undefined) html = insert(html, "{{LUXURY_META_DATES}}", parts.luxuryMetaDates);
+  if (parts.luxuryMetaDuration !== undefined) html = insert(html, "{{LUXURY_META_DURATION}}", parts.luxuryMetaDuration);
+  if (parts.luxuryMetaCountry !== undefined) html = insert(html, "{{LUXURY_META_COUNTRY}}", parts.luxuryMetaCountry);
+  if (parts.luxuryMetaCountryLabel !== undefined) html = insert(html, "{{LUXURY_META_COUNTRY_LABEL}}", parts.luxuryMetaCountryLabel);
+  if (parts.luxuryRouteSection !== undefined) html = insert(html, "{{LUXURY_ROUTE_SECTION}}", parts.luxuryRouteSection);
+  if (parts.luxuryDays !== undefined) html = insert(html, "{{LUXURY_DAYS}}", parts.luxuryDays);
+  if (parts.luxuryMapSection !== undefined) html = insert(html, "{{LUXURY_MAP_SECTION}}", parts.luxuryMapSection);
+  if (parts.luxuryBudgetSection !== undefined) html = insert(html, "{{LUXURY_BUDGET_SECTION}}", parts.luxuryBudgetSection);
+  if (parts.luxuryExtrasSection !== undefined) html = insert(html, "{{LUXURY_EXTRAS_SECTION}}", parts.luxuryExtrasSection);
+  if (parts.luxuryFooterLine !== undefined) html = insert(html, "{{LUXURY_FOOTER_LINE}}", parts.luxuryFooterLine);
+  // Fun-specific tokens
+  if (parts.funKicker !== undefined) html = insert(html, "{{FUN_KICKER}}", parts.funKicker);
+  if (parts.funTitle !== undefined) html = insert(html, "{{FUN_TITLE}}", parts.funTitle);
+  if (parts.funLead !== undefined) html = insert(html, "{{FUN_LEAD}}", parts.funLead);
+  if (parts.funDateRange !== undefined) html = insert(html, "{{FUN_DATE_RANGE}}", parts.funDateRange);
+  if (parts.funDuration !== undefined) html = insert(html, "{{FUN_DURATION}}", parts.funDuration);
+  if (parts.funCountries !== undefined) html = insert(html, "{{FUN_COUNTRIES}}", parts.funCountries);
+  if (parts.funHeroArt !== undefined) html = insert(html, "{{FUN_HERO_ART}}", parts.funHeroArt);
+  if (parts.funMarquee !== undefined) html = insert(html, "{{FUN_MARQUEE}}", parts.funMarquee);
+  if (parts.funRouteSection !== undefined) html = insert(html, "{{FUN_ROUTE_SECTION}}", parts.funRouteSection);
+  if (parts.funDays !== undefined) html = insert(html, "{{FUN_DAYS}}", parts.funDays);
+  if (parts.funMapSection !== undefined) html = insert(html, "{{FUN_MAP_SECTION}}", parts.funMapSection);
+  if (parts.funBudgetSection !== undefined) html = insert(html, "{{FUN_BUDGET_SECTION}}", parts.funBudgetSection);
+  if (parts.funExtrasSection !== undefined) html = insert(html, "{{FUN_EXTRAS_SECTION}}", parts.funExtrasSection);
+  if (parts.funFooterLine !== undefined) html = insert(html, "{{FUN_FOOTER_LINE}}", parts.funFooterLine);
   return html;
 }
