@@ -56,6 +56,9 @@ h2 em{font-family:var(--serif);font-weight:400;color:var(--pap);letter-spacing:-
 .stop:nth-child(4n+1){background:var(--sun)}.stop:nth-child(4n+2){background:var(--pink)}.stop:nth-child(4n+3){background:var(--lime)}.stop:nth-child(4n){background:var(--sea)}
 .stop:nth-child(even){margin-top:34px}
 .stop .n{font:italic 64px/1 var(--serif)}.stop h3{margin:0;font-size:21px;letter-spacing:-.03em;line-height:1}.stop p{margin:0;font-size:12px;font-weight:600;opacity:.75}
+.stop.has-photo{color:#fffaf2;background-color:#6b6258}
+.stop.has-photo p{opacity:.9;text-shadow:0 1px 8px rgba(0,0,0,.35)}
+.stop.has-photo h3,.stop.has-photo .n{text-shadow:0 1px 10px rgba(0,0,0,.35)}
 /* filters + masonry */
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
 .f{border:2px solid var(--ink);background:var(--card);color:var(--ink);border-radius:99px;padding:8px 16px;font:600 13px var(--sans);cursor:pointer;text-transform:capitalize}
@@ -199,7 +202,7 @@ const label=iso=>mon(new Date(iso+"T12:00:00"),{day:"2-digit",month:"short"}).to
 const arrow=s=>(s||"").trim().replace(/\s*->\s*/g," → ");
 const gm=p=>p.lat!=null&&p.lon!=null?`https://www.google.com/maps?q=${p.lat},${p.lon}`:`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name)}`;
 function stopsOf(days){const out=[];let last="";for(const[date,d]of days){let p=(d.place||"").trim().split(/\s*(?:->|→)\s*/).pop().trim().replace(/^Arrivo\s+/i,"");
- if(!p||/partenza|^casa$|ritorno/i.test(p)||p===last)continue;out.push({name:p,date});last=p}return out}
+ if(!p||/partenza|^casa$|ritorno/i.test(p)||p===last)continue;out.push({name:p,date,image:String(d.image||"").trim()});last=p}return out}
 let filter="tutti";
 function render(root){
  const data=getTrip(root),days=Object.entries(data.days||{}).sort(([a],[b])=>a.localeCompare(b)),title=data.tripTitle||"Il nostro viaggio";
@@ -208,7 +211,7 @@ function render(root){
  if(days.length){$("#dateRange").textContent=label(days[0][0])+" — "+label(days.at(-1)[0]);$("#duration").textContent=days.length+" giorni"}
  const st=stopsOf(days);
  $("#mq").innerHTML=Array(2).fill(st.map(s=>safe(s.name)+"<span>✦</span>").join("")+"Great Escape 2027<span>✦</span>").join("");
- $("#rail").innerHTML=st.map((s,i)=>`<article class="stop"><div class="n">0${i+1}</div><h3>${safe(s.name)}</h3><p>${safe(mon(new Date(s.date+"T12:00:00"),{weekday:"long",day:"numeric",month:"long"}))}</p></article>`).join("");
+ $("#rail").innerHTML=st.map((s,i)=>{const photo=s.image?` style="background-image:linear-gradient(to top, rgba(27,26,23,.72) 0%, rgba(27,26,23,.18) 55%, rgba(27,26,23,.08) 100%), url('${safe(s.image)}'); background-size:cover; background-position:center;"`:"";return `<article class="stop${s.image?" has-photo":""}"${photo}><div class="n">0${i+1}</div><h3>${safe(s.name)}</h3><p>${safe(mon(new Date(s.date+"T12:00:00"),{weekday:"long",day:"numeric",month:"long"}))}</p></article>`;}).join("");
  const cats=["tutti",...new Set(days.flatMap(([,d])=>d.categories||[]))];
  $("#filters").innerHTML=cats.map(c=>`<button class="f${c===filter?" on":""}" data-c="${c}">${c==="citta"?"città":c}</button>`).join("");
  $("#days").innerHTML=days.filter(([,d])=>filter==="tutti"||(d.categories||[]).includes(filter)).map(([date,d])=>{

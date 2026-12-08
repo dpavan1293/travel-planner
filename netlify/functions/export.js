@@ -93,6 +93,8 @@ export async function handler(event) {
     if (!rows.length) return htmlDoc(404, NOT_FOUND_HTML);
 
     const data = JSON.parse(rows[0].value);
+    const params = event.queryStringParameters || {};
+    const brandName = (params.brand || "").trim() || "Tucano Travel";
     const parts = buildParts({
       tripTitle: data.tripTitle || "Il mio viaggio",
       days: data.days || {},
@@ -108,6 +110,7 @@ export async function handler(event) {
       transport: data.transport || "",
       tips: data.tips || "",
       sourceUrl: data.sourceUrl || "",
+      brandName,
     });
     const tpl = templateFromEvent(event);
     const html = renderExportTemplate(tpl, parts);

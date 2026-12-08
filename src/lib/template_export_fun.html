@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Tucano Travel — {{TITLE}}</title>
+<title>{{BRAND_NAME}} — {{TITLE}}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <style>
@@ -57,6 +57,9 @@ h2 em{font-family:var(--serif);font-weight:400;color:var(--pap);letter-spacing:-
 .stop:nth-child(4n+1){background:var(--sun)}.stop:nth-child(4n+2){background:var(--pink)}.stop:nth-child(4n+3){background:var(--lime)}.stop:nth-child(4n){background:var(--sea)}
 .stop:nth-child(even){margin-top:34px}
 .stop .n{font:italic 64px/1 var(--serif)}.stop h3{margin:0;font-size:21px;letter-spacing:-.03em;line-height:1}.stop p{margin:0;font-size:12px;font-weight:600;opacity:.75}
+.stop.has-photo{color:#fffaf2;background-color:#6b6258}
+.stop.has-photo p{opacity:.9;text-shadow:0 1px 8px rgba(0,0,0,.35)}
+.stop.has-photo h3,.stop.has-photo .n{text-shadow:0 1px 10px rgba(0,0,0,.35)}
 /* days */
 .mason{columns:3 300px;column-gap:18px}
 .day{break-inside:avoid;margin:0 0 18px;border:2px solid var(--ink);border-radius:28px;padding:18px 22px 20px;color:#1b1a17;box-shadow:5px 5px 0 var(--ink);position:relative;transition:transform .2s}
@@ -128,7 +131,7 @@ footer p{color:var(--mute);font-size:12px;letter-spacing:.12em;text-transform:up
 </head>
 <body>
 <div class="wrap">
- <nav class="top"><div class="logo">tucano<i>travel</i></div></nav>
+ <nav class="top"><div class="logo">{{BRAND_LOGO}}</div></nav>
 
  <header class="hero" id="home">
   <div>
@@ -159,7 +162,7 @@ footer p{color:var(--mute);font-size:12px;letter-spacing:.12em;text-transform:up
  {{FUN_BUDGET_SECTION}}
  {{FUN_EXTRAS_SECTION}}
 
- <footer><div class="t">Tucano<br><em>Travel.</em></div><p>{{FUN_FOOTER_LINE}}</p></footer>
+ <footer><div class="t">{{BRAND_FOOTER_TITLE}}</div><p>{{FUN_FOOTER_LINE}}</p></footer>
 </div>
 </body>
 </html>

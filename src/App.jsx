@@ -564,9 +564,9 @@ const SHARED_STYLES = `
   .account-menu .account-info { padding: 12px 14px 10px; border-bottom: 1px solid rgba(27,36,48,0.1); margin-bottom: 6px; }
   .account-menu .account-name { font-size: 14px; font-weight: 650; margin: 0 0 2px; }
   .account-menu .account-email { font-size: 12px; color: var(--muted); margin: 0; overflow-wrap: anywhere; }
-  .launcher-hero { display: flex; align-items: center; justify-content: center; gap: 26px; margin-bottom: 20px; }
-  .launcher-toucan { width: 166px; height: auto; flex-shrink: 0; object-fit: contain; }
-  .launcher-copy { max-width: 420px; padding-top: 40px; text-align: left; }
+  .launcher-hero { display: flex; align-items: center; justify-content: center; gap: 20px; margin-bottom: 16px; }
+  .launcher-toucan { width: 136px; height: auto; flex-shrink: 0; object-fit: contain; }
+  .launcher-copy { max-width: 400px; padding-top: 28px; text-align: left; }
   .launcher-content { width: 100%; max-width: 540px; margin: 0 auto; }
   .launcher-content.explore-mode { max-width: 780px; }
   .launcher-footer { margin-top: 44px; padding-top: 20px; border-top: 1px solid var(--glass-border); display: flex; flex-direction: column; align-items: center; gap: 14px; }
@@ -669,8 +669,8 @@ const SHARED_STYLES = `
   .admin-publish-btn--saving { opacity: .7; }
   .data-tool { border: none; background: none; padding: 6px; color: var(--muted); font-size: 11.5px; text-decoration: underline dotted; text-underline-offset: 3px; cursor: pointer; font-family: var(--font-text); }
   .data-tool:hover { color: var(--accent-dark); }
-  .launcher-title { font-family: var(--font-page-title); font-size: 42px; font-weight: 350; margin: 0 0 8px; }
-  .launcher-sub { font-size: 14px; color: var(--muted); margin: 0 0 26px; }
+  .launcher-title { font-family: var(--font-page-title); font-size: 36px; font-weight: 350; margin: 0 0 8px; }
+  .launcher-sub { font-size: 14px; color: var(--muted); margin: 0 0 20px; }
   .create-card {
     background: rgba(255,255,255,0.35); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
     border: 1.5px dashed var(--glass-border); border-radius: 20px; padding: 26px; margin-bottom: 24px; text-align: center;
@@ -1238,6 +1238,30 @@ export default function TravelPlanner({ user, onLogout, pendingShareToken }) {
   const isAdmin = user && (ADMIN_EMAILS.includes(user.email) || import.meta.env.VITE_DEBUG_ADMIN === "1");
   const [adminMode, setAdminMode] = useState(() => window.location.pathname === "/admin");
   const [editingPublicTrip, setEditingPublicTrip] = useState(null);
+  const [hideAi, setHideAi] = useState(() => localStorage.getItem("tp-hide-ai") === "1");
+  const toggleHideAi = () => setHideAi((v) => {
+    const next = !v;
+    localStorage.setItem("tp-hide-ai", next ? "1" : "0");
+    return next;
+  });
+  const [brandName, setBrandName] = useState(() => localStorage.getItem("tp-brand-name") || "Tucano Travel");
+  useEffect(() => {
+    if (localStorage.getItem("tp-brand-name")) return;
+    fetch("/brand.txt")
+      .then((r) => (r.ok ? r.text() : ""))
+      .then((t) => {
+        const v = String(t || "").trim();
+        if (v) setBrandName(v);
+      })
+      .catch(() => {});
+  }, []);
+  const changeBrandName = () => {
+    const next = window.prompt("Nome brand mostrato nei template:", brandName);
+    if (next === null) return;
+    const value = next.trim() || "Tucano Travel";
+    setBrandName(value);
+    localStorage.setItem("tp-brand-name", value);
+  };
 
   const switchToAdmin = () => {
     window.history.pushState({}, "", "/admin");
@@ -1475,10 +1499,10 @@ export default function TravelPlanner({ user, onLogout, pendingShareToken }) {
               <AdminHome user={user} onSwitchToClient={switchToClient} onEditPlanner={editPublicItinerary} />
             )}
             {view === "launcher" && isAdmin && !adminMode && (
-              <TripLauncher trips={trips} onCreate={createTrip} onOpen={openTrip} onDelete={deleteTrip} onDuplicate={duplicateTrip} onArchive={setArchived} onImport={importTrips} user={user} onLogout={onLogout} onNavigateToPlanner={(id) => { setCurrentTripId(id); setView("planner"); }} onSwitchToAdmin={switchToAdmin} />
+              <TripLauncher trips={trips} onCreate={createTrip} onOpen={openTrip} onDelete={deleteTrip} onDuplicate={duplicateTrip} onArchive={setArchived} onImport={importTrips} user={user} onLogout={onLogout} onNavigateToPlanner={(id) => { setCurrentTripId(id); setView("planner"); }} onSwitchToAdmin={switchToAdmin} hideAi={hideAi} onToggleHideAi={toggleHideAi} brandName={brandName} onChangeBrandName={changeBrandName} />
             )}
             {view === "launcher" && !isAdmin && (
-              <TripLauncher trips={trips} onCreate={createTrip} onOpen={openTrip} onDelete={deleteTrip} onDuplicate={duplicateTrip} onArchive={setArchived} onImport={importTrips} user={user} onLogout={onLogout} onNavigateToPlanner={(id) => { setCurrentTripId(id); setView("planner"); }} />
+              <TripLauncher trips={trips} onCreate={createTrip} onOpen={openTrip} onDelete={deleteTrip} onDuplicate={duplicateTrip} onArchive={setArchived} onImport={importTrips} user={user} onLogout={onLogout} onNavigateToPlanner={(id) => { setCurrentTripId(id); setView("planner"); }} hideAi={hideAi} onToggleHideAi={toggleHideAi} brandName={brandName} onChangeBrandName={changeBrandName} />
             )}
         {view === "planner" && editingPublicTrip && (
           <PlannerView
@@ -1498,6 +1522,8 @@ export default function TravelPlanner({ user, onLogout, pendingShareToken }) {
             onBack={() => setView("launcher")}
             onTitleChange={(title) => renameTrip(currentTripId, title)}
             onCoverChange={(url) => setTripCover(currentTripId, url)}
+            hideAi={hideAi}
+            brandName={brandName}
           />
         )}
           </>
@@ -1507,8 +1533,8 @@ export default function TravelPlanner({ user, onLogout, pendingShareToken }) {
   );
 }
 
-function TripLauncher({ trips, onCreate, onOpen, onDelete, onDuplicate, onArchive, onImport, user, onLogout, onNavigateToPlanner, onSwitchToAdmin }) {
-  const [showForm, setShowForm] = useState(false);
+function TripLauncher({ trips, onCreate, onOpen, onDelete, onDuplicate, onArchive, onImport, user, onLogout, onNavigateToPlanner, onSwitchToAdmin, hideAi, onToggleHideAi, brandName, onChangeBrandName }) {
+  const [showForm, setShowForm] = useState(trips.length === 0 && localStorage.getItem("tp-hide-ai") === "1");
   const [name, setName] = useState("");
   const inputRef = useRef(null);
   const fileInputRef = useRef(null);
@@ -1521,7 +1547,7 @@ function TripLauncher({ trips, onCreate, onOpen, onDelete, onDuplicate, onArchiv
   const [filter, setFilter] = useState("upcoming");
   const [menuTripId, setMenuTripId] = useState(null);
   const [showAccountMenu, setShowAccountMenu] = useState(false);
-  const [showCreationChoice, setShowCreationChoice] = useState(trips.length === 0);
+  const [showCreationChoice, setShowCreationChoice] = useState(trips.length === 0 && localStorage.getItem("tp-hide-ai") !== "1");
   const [aiWizardStep, setAiWizardStep] = useState(0);
   const [aiDestination, setAiDestination] = useState("");
   const [aiDays, setAiDays] = useState("");
@@ -1576,6 +1602,13 @@ function TripLauncher({ trips, onCreate, onOpen, onDelete, onDuplicate, onArchiv
   useEffect(() => {
     if (showForm && inputRef.current) inputRef.current.focus();
   }, [showForm]);
+
+  useEffect(() => {
+    if (hideAi && showCreationChoice) {
+      setShowCreationChoice(false);
+      setShowForm(true);
+    }
+  }, [hideAi, showCreationChoice]);
 
   const submit = () => {
     if (!name.trim()) return;
@@ -1689,7 +1722,7 @@ function TripLauncher({ trips, onCreate, onOpen, onDelete, onDuplicate, onArchiv
   };
 
   const openExportPicker = () => {
-    setExportSelection(trips.map((t) => t.id));
+    setExportSelection([]);
     setShowExportPicker(true);
   };
 
@@ -1802,7 +1835,13 @@ function TripLauncher({ trips, onCreate, onOpen, onDelete, onDuplicate, onArchiv
                   <p className="account-email">{user.email}</p>
                 </div>
                 {onSwitchToAdmin && (
-                  <button onClick={onSwitchToAdmin}><ShieldCheck size={14} /> Modalità admin</button>
+                  <button onClick={() => { onSwitchToAdmin(); setShowAccountMenu(false); }}><ShieldCheck size={14} /> Modalità admin</button>
+                )}
+                {onToggleHideAi && (
+                  <button onClick={() => { onToggleHideAi(); setShowAccountMenu(false); }}><Sparkles size={14} /> {hideAi ? "Mostra AI" : "Nascondi AI"}</button>
+                )}
+                {onChangeBrandName && (
+                  <button onClick={() => { onChangeBrandName(); setShowAccountMenu(false); }}><FileText size={14} /> Nome brand template</button>
                 )}
                 <button onClick={onLogout}><LogOut size={14} /> Esci</button>
               </div>
@@ -1823,7 +1862,7 @@ function TripLauncher({ trips, onCreate, onOpen, onDelete, onDuplicate, onArchiv
 
       <div className={`launcher-content${filter === "explore" ? " explore-mode" : ""}`}>
       <div className={`new-trip-slot${filter === "archived" || filter === "explore" ? " hidden" : ""}`}>
-      {aiWizardStep > 0 ? (
+      {!hideAi && aiWizardStep > 0 ? (
         <div className="ai-wizard">
 
           {aiWizardStep === 1 && (
@@ -2031,7 +2070,7 @@ function TripLauncher({ trips, onCreate, onOpen, onDelete, onDuplicate, onArchiv
             </div>
           )}
         </div>
-      ) : showCreationChoice ? (
+      ) : !hideAi && showCreationChoice ? (
         <div className="creation-choice">
           <h2 className="creation-choice-title">Crea nuovo viaggio</h2>
           <p className="creation-choice-subtitle">Come vuoi creare il tuo viaggio?</p>
@@ -2075,12 +2114,12 @@ function TripLauncher({ trips, onCreate, onOpen, onDelete, onDuplicate, onArchiv
               onKeyDown={(e) => e.key === "Enter" && submit()}
             />
             <button className="export-btn" onClick={submit}>Crea viaggio</button>
-              <button className="cover-toggle-link" onClick={() => { setShowForm(false); setShowCreationChoice(true); }}>Annulla</button>
+              <button className="cover-toggle-link" onClick={() => { setShowForm(false); if (!hideAi) setShowCreationChoice(true); }}>Annulla</button>
           </div>
         </div>
       ) : filter !== "archived" ? (
         <div className="home-cta-stack">
-          <button className="new-trip-btn" onClick={() => { setShowCreationChoice(true); }}>
+          <button className="new-trip-btn" onClick={() => { if (hideAi) { setShowForm(true); } else { setShowCreationChoice(true); } }}>
             <Plus size={15} /> Nuovo viaggio
           </button>
         </div>
@@ -2198,6 +2237,16 @@ function TripLauncher({ trips, onCreate, onOpen, onDelete, onDuplicate, onArchiv
               <button className="icon-btn" onClick={() => setShowExportPicker(false)} aria-label="Chiudi"><X size={18} /></button>
             </div>
             <div className="modal-body">
+              {trips.length > 1 && (
+                <button
+                  type="button"
+                  className="cover-toggle-link"
+                  style={{ marginBottom: 10, padding: 0, alignSelf: "flex-start" }}
+                  onClick={() => setExportSelection((prev) => (prev.length === trips.length ? [] : trips.map((t) => t.id)))}
+                >
+                  {exportSelection.length === trips.length ? "Deseleziona tutto" : "Seleziona tutto"}
+                </button>
+              )}
               {trips.map((t) => {
                 const checked = exportSelection.includes(t.id);
                 return (
@@ -2259,7 +2308,7 @@ function TripLauncher({ trips, onCreate, onOpen, onDelete, onDuplicate, onArchiv
         </div>
       )}
 
-      {(aiGenerating || debugOverlay) && (
+      {!hideAi && (aiGenerating || debugOverlay) && (
         <div className="ai-generating-overlay">
           <div className="ai-generating-spinner">
             <AirplaneLoader size={32} />
@@ -2283,7 +2332,7 @@ function TripLauncher({ trips, onCreate, onOpen, onDelete, onDuplicate, onArchiv
   );
 }
 
-function PlannerView({ tripId, onBack, onTitleChange, onCoverChange, publicTripId, publicTripData, isPublicAdmin }) {
+function PlannerView({ tripId, onBack, onTitleChange, onCoverChange, publicTripId, publicTripData, isPublicAdmin, hideAi, brandName }) {
   const [tripTitle, setTripTitle] = useState("");
   const [days, setDays] = useState({});
   const [extras, setExtras] = useState([]);
@@ -2732,7 +2781,9 @@ function PlannerView({ tripId, onBack, onTitleChange, onCoverChange, publicTripI
 
   const doExport = (templateKey) => {
     setShowTemplatePicker(false);
-    window.open(`${window.location.origin}/export/${tripId}?template=${templateKey}`, "_blank");
+    const brand = String(brandName || "").trim();
+    const brandParam = brand ? `&brand=${encodeURIComponent(brand)}` : "";
+    window.open(`${window.location.origin}/export/${tripId}?template=${templateKey}${brandParam}`, "_blank");
   };
 
   const [showSharePanel, setShowSharePanel] = useState(false);
@@ -3048,6 +3099,7 @@ function PlannerView({ tripId, onBack, onTitleChange, onCoverChange, publicTripI
               dayIndex={sortedDayEntries.findIndex(([iso]) => iso === selectedDate)}
               dayTotal={sortedDayEntries.length}
               slideDir={daySlideDir}
+              hideAi={hideAi}
             />
           </div>
         )}
@@ -3147,7 +3199,7 @@ function PlannerView({ tripId, onBack, onTitleChange, onCoverChange, publicTripI
   );
 }
 
-function DayEditor({ iso, data, categories, onChange, onClose, onDelete, onNavigate, dayIndex, dayTotal, slideDir }) {
+function DayEditor({ iso, data, categories, onChange, onClose, onDelete, onNavigate, dayIndex, dayTotal, slideDir, hideAi }) {
   const d = fromISO(iso);
   const [dragIndex, setDragIndex] = useState(null);
   const [overIndex, setOverIndex] = useState(null);
@@ -3195,6 +3247,7 @@ function DayEditor({ iso, data, categories, onChange, onClose, onDelete, onNavig
   };
 
   useEffect(() => {
+    if (hideAi) return;
     const handler = (e) => {
       if (e.key === "s" && !e.ctrlKey && !e.metaKey && !e.altKey && e.target.tagName !== "INPUT" && e.target.tagName !== "TEXTAREA") {
         setSuggestedActivities([
@@ -3210,7 +3263,7 @@ function DayEditor({ iso, data, categories, onChange, onClose, onDelete, onNavig
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, []);
+  }, [hideAi]);
 
   return (
     <div className="day-editor" onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
@@ -3281,35 +3334,37 @@ function DayEditor({ iso, data, categories, onChange, onClose, onDelete, onNavig
 
       <div className="field-block">
         <p className="field-label">Programma della giornata</p>
-        <button className="ai-suggest-btn" disabled={suggestLoading} onClick={async () => {
-          setSuggestLoading(true);
-          console.log("[AI Suggest] Calling activities API...");
-          try {
-            const res = await fetch("/.netlify/functions/activities", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                destination: data.place,
-                date: iso,
-                existingactivities: data.activities.filter(Boolean).join(", "),
-              }),
-            });
-            if (!res.ok) throw new Error(`Errore ${res.status}`);
-            const raw = await res.json();
-            const parsed = typeof raw === "string" ? JSON.parse(raw) : raw;
-            console.log("[AI Suggest] Parsed:", parsed);
-            const activities = parsed?.activities || [];
-            setSuggestedActivities(activities);
-            setSelectedSuggestions([]);
-            setShowSuggestModal(true);
-          } catch (err) {
-            console.error("[AI Suggest] Error:", err.message);
-          } finally {
-            setSuggestLoading(false);
-          }
-        }}>
-          <span className="creation-option-icon">✨</span> {suggestLoading ? "Generazione..." : "Suggerisci con l'IA"}
-        </button>
+        {!hideAi && (
+          <button className="ai-suggest-btn" disabled={suggestLoading} onClick={async () => {
+            setSuggestLoading(true);
+            console.log("[AI Suggest] Calling activities API...");
+            try {
+              const res = await fetch("/.netlify/functions/activities", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  destination: data.place,
+                  date: iso,
+                  existingactivities: data.activities.filter(Boolean).join(", "),
+                }),
+              });
+              if (!res.ok) throw new Error(`Errore ${res.status}`);
+              const raw = await res.json();
+              const parsed = typeof raw === "string" ? JSON.parse(raw) : raw;
+              console.log("[AI Suggest] Parsed:", parsed);
+              const activities = parsed?.activities || [];
+              setSuggestedActivities(activities);
+              setSelectedSuggestions([]);
+              setShowSuggestModal(true);
+            } catch (err) {
+              console.error("[AI Suggest] Error:", err.message);
+            } finally {
+              setSuggestLoading(false);
+            }
+          }}>
+            <span className="creation-option-icon">✨</span> {suggestLoading ? "Generazione..." : "Suggerisci con l'IA"}
+          </button>
+        )}
         {data.activities.map((a, i) => (
           <div
             className={`list-row ${overIndex === i ? "drag-over" : ""}`}
@@ -3354,7 +3409,7 @@ function DayEditor({ iso, data, categories, onChange, onClose, onDelete, onNavig
         <button className="export-btn" onClick={onClose}><Check size={14} /> Fatto</button>
       </div>
 
-      {showSuggestModal && createPortal(
+      {!hideAi && showSuggestModal && createPortal(
         <div className="modal-overlay" onClick={() => setShowSuggestModal(false)}>
           <div className="modal-card" onClick={(e) => e.stopPropagation()}>
             <div className="modal-head">

@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tucano Travel — Thailand & Cambodia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Dela+Gothic+One&display=swap" rel="stylesheet">
+<style>
+:root{--red:#ff1a0a;--cream:#f7f5ee;--dark:#1f1f1f;--ink:#141414;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*:before,*:after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Archivo,"Helvetica Neue",Arial,sans-serif;font-stretch:100%;color:var(--ink);background:#d3dbd6;text-transform:uppercase;letter-spacing:.01em;overflow-x:hidden}
+.bg{position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse at 15% 52%,#fffc 0,#fff0 30%),radial-gradient(ellipse at 85% 46%,#fff9 0,#fff0 28%),linear-gradient(#bcd6d9 0,#dde8e6 28%,#aab9b6 36%,#cfd6cf 52%,#e6d5bb 68%,#d3b48a 100%)}
+h1,h2,h3,.d,.fig,.row,.bl b,.fb b,.facts{font-family:'Dela Gothic One','Archivo Black',Archivo,Impact,sans-serif;font-stretch:100%;font-weight:400}
+h1,h2,h3{margin:0;line-height:.98;letter-spacing:0}
+h2{font-size:clamp(26px,4vw,42px);color:var(--red)}
+a{color:inherit;text-decoration:none}
+.panel{background:var(--cream);border-radius:0;max-width:1040px;margin:0 auto;padding:clamp(22px,4vw,44px);position:relative}
+.panel+.panel:not(.dark):not(.foot){border-top:1px solid #e3dfd3}
+.hero{border-radius:4px 4px 0 0}.foot{border-radius:0 0 4px 4px}
+.sm{font-size:12px;line-height:1.55;letter-spacing:.02em}
+.wrapall{padding:clamp(12px,3vw,34px) clamp(10px,3vw,24px) 40px}
+/* hero */
+.hero{text-align:center;overflow:hidden;padding-bottom:clamp(30px,5vw,56px)}
+.hero h1{color:var(--red);font-size:clamp(26px,6.6vw,70px);margin:clamp(40px,7vw,80px) auto 0;position:relative;z-index:2;line-height:.9}
+.win{position:relative;width:min(66%,320px);margin:-4px auto 0}
+.shot{position:absolute;z-index:1;left:18.3%;top:12.7%;width:63.4%;height:74.6%;border-radius:46%/28.5%;overflow:hidden;background:repeating-linear-gradient(135deg,#d7dad6 0 14px,#cfd3ce 14px 28px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#7d837c;font-size:10px;letter-spacing:.14em;text-align:center;padding:0 16%}
+.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.shot svg{width:34px;filter:none;position:static}
+.win:before{content:"";position:absolute;inset:-12% -190% -4%;background:radial-gradient(closest-side,#e3e5de 0,#ecebe3aa 45%,#f7f5ee00 100%);filter:blur(10px);z-index:0}
+.win>svg{position:relative;z-index:2;display:block;width:100%;pointer-events:none;filter:drop-shadow(0 18px 24px #0003)}
+.brand{font-family:'Dela Gothic One','Archivo Black',Archivo,Impact,sans-serif;font-size:clamp(12px,1.6vw,15px);letter-spacing:.14em;text-align:center}
+.hl{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,5vw,60px);text-align:left;margin-top:clamp(28px,5vw,52px);align-items:start}
+.lab{display:block;font-size:10.5px;color:var(--red);letter-spacing:.14em;margin-bottom:12px}
+.dl ol{list-style:none;margin:0;padding:0}
+.dl li{display:flex;gap:16px;align-items:baseline;padding:12px 0;border-top:1px solid #e3dfd3;font-size:12.5px}
+.dl li:last-child{border-bottom:1px solid #e3dfd3}
+.dl li i{font-style:normal;color:var(--red);font-size:11px;min-width:22px}
+.dl li span{margin-left:auto;font-size:10.5px;color:#777}
+.hero .sm{max-width:410px;margin:clamp(20px,4vw,42px) auto 0;font-size:12.5px}
+.dark .dl{margin-top:clamp(28px,5vw,56px)}.dark .dl li{border-color:#3b3b3b}.dark .dl li span{color:#a9a9a9}
+.facts{margin-top:18px;font-size:11px;color:var(--red)}
+/* cards */
+.cur{display:grid;grid-template-columns:1.2fr .8fr;gap:24px;align-items:start}
+.cur .sm{max-width:300px;margin:0 0 18px}
+.see{display:inline-flex;align-items:center;gap:22px;border:1px solid var(--red);border-radius:99px;padding:6px 6px 6px 22px;font-size:11px}
+.ar{width:36px;height:36px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;flex:none;font:700 15px Arial,sans-serif;border:0;cursor:pointer}
+.rail{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:clamp(30px,5vw,60px);padding-bottom:6px;scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+.it{flex:0 0 clamp(172px,22vw,204px);scroll-snap-align:start}
+.ph{position:relative;aspect-ratio:.82;border-radius:24px;overflow:hidden;color:#fff;font-size:12px}
+.slot{position:absolute;inset:0;background:repeating-linear-gradient(135deg,#a9afa9 0 14px,#a1a7a1 14px 28px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#f3f2ec;font-size:9.5px;letter-spacing:.14em;text-align:center;line-height:1.5}
+.slot svg{width:30px;height:auto}.slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ph:after{content:"";position:absolute;inset:0;background:linear-gradient(#0006,#0000 30%,#0000 65%,#0007)}
+.ph.noimg{background:var(--red)}
+.ph.noimg:after{display:none}
+.slot.noimg{background:var(--red);color:#fff}
+.date-big{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;position:absolute;inset:0;padding:18px 18px 20px}
+.date-day{font-family:'Dela Gothic One','Archivo Black',Archivo,Impact,sans-serif;font-size:clamp(52px,7vw,72px);line-height:.85;color:#fff;letter-spacing:-.02em}
+.date-month{font-family:'Dela Gothic One','Archivo Black',Archivo,Impact,sans-serif;font-size:16px;line-height:1;color:#fff;margin-top:8px;letter-spacing:.06em;text-transform:uppercase}
+.ph>span{position:absolute;left:14px;z-index:1;font-size:12px}.ph .t{top:14px}.ph .p{bottom:14px}
+.it p{margin:14px 6px 0;font-size:12px;line-height:1.45}
+.dots{display:flex;align-items:center;justify-content:space-between;margin-top:14px}
+.dots i{display:inline-block;height:3px;width:34px;background:#d8d5cc;margin-right:4px}.dots i:first-child{background:var(--red);width:40px}
+/* dark steps */
+.dark{background:var(--dark);color:#fff;display:grid;grid-template-columns:1fr 1.05fr;gap:28px}
+.dark h2{color:#fff;font-size:clamp(26px,4vw,42px)}.dark .sm{margin-top:28px;font-size:11px;letter-spacing:.08em}
+.stack{background:var(--cream);border-radius:20px;color:var(--ink);overflow:hidden;box-shadow:0 0 0 5px #f7f5ee}
+.red{background:var(--red);color:#fff;border-radius:16px;margin:0;padding:16px 16px 0;position:relative}
+.red h3{font-size:12px;line-height:1;display:flex;align-items:center;gap:12px}.red h3 .ar{background:#fff;color:var(--red);width:32px;height:32px}
+.red p{margin:10px 0 0 44px;font-size:10.5px;line-height:1.4;text-transform:uppercase}
+.red svg{display:block;width:100%;margin-top:6px}
+.row{display:flex;align-items:center;gap:14px;padding:20px 16px;font-size:12px;line-height:1;border-top:1px solid #e6e2d8}
+.row .ar{width:32px;height:32px;font-size:13px}
+/* days */
+.days{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,4vw,50px);align-items:start;overflow:visible}
+.days .sm{margin:22px 0 28px;max-width:330px}
+details{background:#fbfaf6;border-radius:12px;margin-bottom:10px;box-shadow:0 1px 8px #0000000d;border:1px solid transparent}
+details[open]{border-color:var(--red)}
+summary{list-style:none;cursor:pointer;padding:16px 18px;display:flex;align-items:center;gap:14px;font-size:12px;line-height:1.3}
+summary::-webkit-details-marker{display:none}
+summary b{font-weight:500;flex:1}summary .d{font-size:12px;min-width:46px}
+summary:after{content:"+";color:var(--red);font:700 18px Arial,sans-serif}
+details[open] summary:after{content:"–"}
+details[open] summary{color:var(--red)}
+details ul{margin:0;padding:0 18px 18px 78px;list-style:none;text-transform:none;font-size:13.5px;line-height:1.5;letter-spacing:0}
+details li{padding:5px 0 5px 14px;position:relative;color:#333}
+details li:before{content:"";position:absolute;left:0;top:14px;width:6px;height:6px;border-radius:50%;background:var(--red)}
+.cat{padding:0 18px 16px 78px;font-size:10px;color:var(--red);letter-spacing:.1em}
+.big{position:sticky;top:24px;aspect-ratio:.78;border-radius:22px;overflow:hidden}
+.seg{position:absolute;left:18px;bottom:16px;display:flex;gap:4px;z-index:2}
+.seg i{width:22px;height:3px;background:#fff9;border-radius:2px}.seg i:nth-child(2){background:var(--red);width:30px}
+/* budget */
+.bud{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,4vw,50px);align-items:center}
+.fig{font-size:clamp(38px,6.6vw,72px);line-height:.95;margin:26px 0 14px;color:var(--ink)}
+.bud .sm{max-width:320px}
+.bl{display:grid;gap:10px}
+.bl div{background:#fbfaf6;border-radius:12px;padding:20px 18px;display:flex;justify-content:space-between;gap:12px;font-size:12px;align-items:baseline;box-shadow:0 1px 8px #0000000d}
+.bl div:first-child{border:1px solid var(--red);color:var(--red)}
+.bl b{font-size:12px;text-align:right}
+.note{font-size:10.5px;color:#555;margin:26px 0 0;max-width:600px;line-height:1.6;text-transform:none}
+/* footer */
+.foot{background:var(--dark);color:#fff;padding:clamp(26px,4vw,44px);margin-bottom:0}
+.foot{padding:clamp(34px,6vw,70px) clamp(26px,4vw,44px)}.fbrand{font-family:'Dela Gothic One','Archivo Black',Archivo,Impact,sans-serif;color:var(--red);font-size:clamp(14px,1.8vw,18px);margin-bottom:clamp(22px,4vw,40px)}.foot h2{color:#fff;font-size:clamp(24px,5.4vw,56px);line-height:.98}.foot h2 em{font-style:normal;color:var(--red)}
+.fr{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap}
+.go{background:#fff;color:var(--ink);border-radius:99px;display:inline-flex;align-items:center;gap:20px;padding:7px 7px 7px 22px;font-size:12px;border:1px solid var(--red)}
+.go .ar{background:#fff;color:var(--red);border:1px solid var(--red)}
+.fb{display:flex;justify-content:space-between;align-items:end;margin-top:clamp(40px,7vw,80px);gap:14px;flex-wrap:wrap}
+.fb b{color:var(--red);font-size:clamp(18px,2.6vw,26px)}
+.fb .l{display:flex;gap:18px;font-size:11px}.cp{font-size:10px;margin-top:30px}
+@media(max-width:800px){.hl{grid-template-columns:1fr}nav .c{display:none}nav{grid-template-columns:1fr 1fr}.cur,.dark,.days,.bud{grid-template-columns:1fr}.big{position:relative;top:0;order:-1;aspect-ratio:1.2}.win{width:62%}details ul,.cat{padding-left:18px}.pill{padding:14px 22px}.cur .sm{max-width:none}}
+</style>
+</head>
+<body id="top">
+<div class="bg"></div>
+<div class="wrapall">
+
+<header class="panel hero">
+  <div class="brand">TUCANO TRAVEL</div>
+ <h1>THAILAND &amp;<br>CAMBODIA</h1>
+ <div class="win">
+  <!-- FOTO: sostituisci il contenuto di .shot con <img src="foto.jpg" alt="..."> -->
+  <div class="shot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M3 17l5-5 4 4 3-3 6 6"/></svg>INSERISCI QUI<br>LA TUA FOTO</div>
+  <svg viewBox="0 0 240 330" aria-hidden="true"><defs><linearGradient id="wb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1eee6"/><stop offset="1" stop-color="#cfc9ba"/></linearGradient></defs>
+   <path fill-rule="evenodd" fill="url(#wb)" d="M112 4H128A104 104 0 0 1 232 108V222A104 104 0 0 1 128 326H112A104 104 0 0 1 8 222V108A104 104 0 0 1 112 4ZM114 42H126A70 70 0 0 1 196 112V218A70 70 0 0 1 126 288H114A70 70 0 0 1 44 218V112A70 70 0 0 1 114 42Z"/>
+   <path fill-rule="evenodd" fill="#d9d4c6" stroke="#b9b3a3" stroke-width="2" d="M114 26H126A86 86 0 0 1 212 112V218A86 86 0 0 1 126 304H114A86 86 0 0 1 28 218V112A86 86 0 0 1 114 26ZM114 42H126A70 70 0 0 1 196 112V218A70 70 0 0 1 126 288H114A70 70 0 0 1 44 218V112A70 70 0 0 1 114 42Z"/>
+   <path d="M114 42H126A70 70 0 0 1 196 112V218A70 70 0 0 1 126 288H114A70 70 0 0 1 44 218V112A70 70 0 0 1 114 42Z" fill="none" stroke="#0002" stroke-width="3"/>
+   <path d="M60 28h120a8 8 0 0 1 8 8v8H52v-8a8 8 0 0 1 8-8z" fill="#ebe7dc" opacity=".92"/></svg>
+ </div>
+ <p class="sm">Un viaggio tra Cambogia e Thailandia: templi antichi, foreste tropicali e mare cristallino, da vivere senza fretta.</p>
+ <div class="facts" id="facts">25 MAR — 11 APR · 18 GIORNI · 2 PAESI</div>
+</header>
+
+<section class="panel" id="tappe">
+ <div class="cur"><h2>LE TAPPE<br>DEL VIAGGIO</h2><div><p class="sm">Un viaggio, quattro atmosfere. Dalla cultura alla natura, dal mare alla città.</p></div></div>
+ <div class="rail" id="rail"></div>
+
+</section>
+
+<section class="panel dark" id="rotta">
+ <div><h2>LA<br>ROTTA</h2><div class="sm">3 fasi, un solo viaggio</div><div class="dl"><span class="lab">DESTINAZIONI</span><ol><li><i>01</i>Bangkok<span>Thailandia</span></li><li><i>02</i>Siem Reap<span>Cambogia</span></li><li><i>03</i>Khao Sok<span>Thailandia</span></li><li><i>04</i>Cheow Lan Lake<span>Thailandia</span></li><li><i>05</i>Koh Tao<span>Thailandia</span></li></ol></div></div>
+ <div class="stack">
+  <div class="red"><h3><span class="ar">→</span>SEGUI LA ROTTA</h3><p>Da Bangkok ai templi di Angkor, dalla giungla di Khao Sok alle baie di Koh Tao.</p><div id="map"></div></div>
+  <div class="row"><span class="ar">→</span>CULTURA E NATURA</div>
+  <div class="row"><span class="ar">→</span>MARE E RITORNO</div>
+ </div>
+</section>
+
+<section class="panel" id="giorni">
+ <div class="days">
+  <div><h2>GIORNO<br>PER GIORNO</h2><p class="sm">Le tappe e le attività dell’itinerario Tucano Planner, dal 25 marzo all’11 aprile.</p><div id="days"></div></div>
+  <div class="big" id="big"><div class="seg"><i></i><i></i><i></i><i></i></div></div>
+ </div>
+</section>
+
+<section class="panel" id="budget">
+ <div class="bud">
+  <div><h2>BUDGET</h2><div class="fig">€ 2.100</div><p class="sm">Budget indicativo a persona. Stima centrale, voli internazionali inclusi: il costo effettivo dipenderà da prenotazioni e scelte delle strutture.</p></div>
+  <div class="bl"><div><span>Spese sul posto</span><b>€ 1.060–1.680</b></div><div><span>Volo internazionale</span><b>€ 600–850</b></div><div><span>Stima complessiva</span><b>€ 1.660–2.530</b></div></div>
+ </div>
+ <p class="note">Stima per persona discussa durante la pianificazione. Comprende alloggi, pernottamento sul lago, pasti, trasporti, escursioni e ingressi, visto e spese varie. Non include assicurazione, immersioni e shopping.</p>
+</section>
+
+<footer class="panel foot">
+ <div class="fbrand">TUCANO TRAVEL</div>
+ <h2>THAILAND &amp;<br><em>CAMBODIA</em></h2>
+</footer>
+</div>
+
+<script>
+const D=[
+["2027-03-25","Partenza da Venezia",["Partenza da Venezia","Volo internazionale verso Bangkok"],["trasferimento"]],
+["2027-03-26","Arrivo Bangkok",["Arrivo a Bangkok e trasferimento in hotel","Check-in e riposo dopo il volo","Se c’è tempo ed energia: passeggiata serale a Chinatown (Yaowarat) e cena di street food"],["trasferimento","città"]],
+["2027-03-27","Bangkok -> Siem Reap",["Trasferimento da Bangkok a Siem Reap","Check-in e sistemazione in hotel","Passeggiata nell’area dell’Old Market e lungo il fiume","Cena in centro; Pub Street solo per curiosità, senza dedicarci troppo tempo"],["cultura"]],
+["2027-03-28","Siem Reap",["Alba ad Angkor Wat","Visita approfondita di Angkor Wat","Angkor Thom: Porta Sud, Bayon e Baphuon","Visita di Ta Prohm, il tempio avvolto dalle radici degli alberi","Rientro a Siem Reap e pausa nelle ore più calde"],["cultura"]],
+["2027-03-29","Siem Reap",["Circuito grande di Angkor: Preah Khan","Visita di Neak Pean e Ta Som","Visita di East Mebon","Tramonto da Pre Rup, se le condizioni e gli orari lo consentono"],["cultura"]],
+["2027-03-30","Siem Reap",["Escursione a Banteay Srei, celebre per le decorazioni in arenaria rosa","Visita al tempio di Banteay Samré","In alternativa, se preferite un sito più selvaggio: Beng Mealea","Rientro a Siem Reap e serata libera"],["cultura","città"]],
+["2027-03-31","Siem Reap",["Visita all’APOPO Visitor Center per conoscere il lavoro di individuazione delle mine antiuomo","Approfondimento sulla storia recente della Cambogia: Khmer Rossi, genocidio e conseguenze del conflitto","Pomeriggio libero a Siem Reap, con eventuale visita al mercato o relax","Preparazione per il trasferimento del giorno successivo"],["cultura","città"]],
+["2027-04-01","Siem Reap -> Bangkok -> Khao Sok",["Volo da Siem Reap a Bangkok e coincidenza per Surat Thani","Trasferimento in minivan da Surat Thani a Khao Sok Village (circa 2 ore, in base al traffico)","Check-in in un bungalow immerso nella vegetazione","Passeggiata nel villaggio e cena; giornata dedicata soprattutto agli spostamenti"],["trasferimento","natura"]],
+["2027-04-02","Khao Sok",["Trekking guidato nel Khao Sok National Park, preferibilmente al mattino","Esplorazione della foresta pluviale e ricerca di fauna selvatica con una guida locale","Pausa nelle ore più calde","Canoa sul fiume Sok, se disponibile e compatibile con le condizioni","Serata tranquilla al villaggio"],["natura"]],
+["2027-04-03","Khao Sok -> Cheow Lan Lake",["Trasferimento al molo di Ratchaprapha Dam","Navigazione in longtail boat sul Cheow Lan Lake tra le montagne calcaree","Arrivo ai bungalow galleggianti e sistemazione","Kayak e tempo libero sul lago","Eventuale escursione guidata nella foresta o in grotta, se prevista dalla struttura e accessibile","Tramonto e pernottamento sul lago"],["natura","mare"]],
+["2027-04-04","Cheow Lan Lake -> Koh Tao",["Alba sul lago e colazione nei bungalow","Eventuale breve uscita in barca per osservare il paesaggio e la fauna, secondo il programma della struttura","Rientro al molo e trasferimento via terra verso Donsak","Traghetto per Koh Tao: verificare attentamente orari e disponibilità del collegamento combinato","Arrivo, check-in e riposo"],["trasferimento","mare"]],
+["2027-04-05","Koh Tao",["Escursione in barca dedicata allo snorkeling, scegliendo le soste in base a mare e visibilità","Possibili tappe: Shark Bay, Aow Leuk, Hin Wong Bay e Mango Bay","Ricerca di tartarughe e squali pinna nera, senza darne per garantito l’avvistamento","Rientro e serata libera"],["mare"]],
+["2027-04-06","Koh Tao",["Escursione a Koh Nang Yuan","Snorkeling nella zona di Japanese Gardens, se le condizioni sono favorevoli","Salita al viewpoint panoramico","Pomeriggio di relax e rientro a Koh Tao"],["mare","natura"]],
+["2027-04-07","Koh Tao",["Mattina a Tanote Bay e snorkeling dalla spiaggia","Pomeriggio a Sai Daeng oppure Freedom Beach","Possibile snorkeling autonomo nei punti accessibili e consentiti","Tramonto e cena a Chalok Baan Kao o in un’altra baia tranquilla"],["mare"]],
+["2027-04-08","Koh Tao -> Bangkok",["Traghetto da Koh Tao verso la terraferma","Trasferimento combinato verso Bangkok oppure traghetto e volo, in base agli orari disponibili","Arrivo a Bangkok, check-in e serata tranquilla"],["trasferimento","città"]],
+["2027-04-09","Bangkok",["Visita al Grand Palace e al Wat Phra Kaew","Visita al Wat Pho e al Buddha sdraiato","Traghetto sul fiume Chao Phraya e visita al Wat Arun","Passeggiata serale a Chinatown (Yaowarat) e cena"],["cultura","città"]],
+["2027-04-10","Bangkok - Ritorno",["Trasferimento in aeroporto","Volo di ritorno"],["trasferimento"]],
+["2027-04-11","Casa",["Arrivo a casa"],[]]
+];
+const L=[["Bangkok","Thailandia",13.7525,100.4935],["Siem Reap","Cambogia",13.3618,103.859],["Bangkok","Thailandia",13.7525,100.4935],["Khao Sok Village","Surat Thani, Thailandia",8.9127,98.5235],["Cheow Lan Lake","Surat Thani, Thailandia",9.0445,98.7467],["Koh Tao","Surat Thani, Thailandia",10.0956,99.8404],["Bangkok","Thailandia",13.7525,100.4935]];
+const $=s=>document.querySelector(s);
+const fm=(d,o)=>d.toLocaleDateString("it-IT",o).replace(".","");
+const dt=i=>new Date(i+"T12:00:00");
+const IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M3 17l5-5 4 4 3-3 6 6"/></svg>';
+/* FOTO: per usare una foto reale, passa il percorso come secondo argomento, es. ph("Siem Reap","foto/angkor.jpg") */
+const ph=(l,src="")=>`<div class="slot">${src?`<img src="${src}" alt="${l}">`:IC+"<span>INSERISCI QUI<br>LA TUA FOTO<br>"+l+"</span>"}</div>`;
+const CARDS=[["Siem Reap","5 giorni a Siem Reap","27–31 mar","Templi, albe e tramonti tra le rovine di Angkor."],["Khao Sok","3 giorni a Khao Sok","1–4 apr","Foresta pluviale, canoa e bungalow sul lago."],["Koh Tao","4 giorni a Koh Tao","4–8 apr","Snorkeling, baie tranquille e tartarughe."],["Bangkok","3 giorni a Bangkok","8–10 apr","Grand Palace, Wat Pho e Chinatown."]];
+$("#rail").innerHTML=CARDS.map(c=>`<article class="it"><div class="ph">${ph(c[0])}<span class="t">${c[1]}</span><span class="p">${c[2]}</span></div><p>${c[3]}</p></article>`).join("");
+const go=()=>$("#rail").scrollBy({left:220,behavior:"smooth"});const nx=$("#nx"),nx2=$("#nx2");if(nx)nx.onclick=go;if(nx2)nx2.onclick=go;
+$("#big").insertAdjacentHTML("afterbegin",ph("Angkor"));
+$("#facts").textContent=fm(dt(D[0][0]),{day:"numeric",month:"short"})+" — "+fm(dt(D.at(-1)[0]),{day:"numeric",month:"short"})+" · "+D.length+" giorni · 2 paesi";
+const T=s=>s.charAt(0).toUpperCase()+s.slice(1);
+$("#days").innerHTML=D.map((d,i)=>{const x=dt(d[0]);return `<details${d[0]==="2027-03-28"?" open":""}><summary><span class="d">${x.getDate()} ${fm(x,{month:"short"})}</span><b>${d[1].replace(/\s*->\s*/g," → ")}</b></summary><ul>${d[2].map(a=>`<li>${a}</li>`).join("")}</ul>${d[3].length?`<div class="cat">${d[3].join(" · ")}</div>`:""}</details>`}).join("");
+{const W=400,H=250,P=34,la=L.map(p=>p[2]),lo=L.map(p=>p[3]),a=Math.min(...lo),b=Math.max(...la),dx=Math.max(...lo)-a,dy=b-Math.min(...la),s=Math.min((W-2*P)/dx,(H-2*P)/dy),ox=(W-dx*s)/2,oy=(H-dy*s)/2,X=p=>ox+(p[3]-a)*s,Y=p=>oy+(b-p[2])*s,seen={};
+ let dots="";for(let x=8;x<W;x+=14)for(let y=8;y<H;y+=14)dots+=`<circle cx="${x}" cy="${y}" r="1.6"/>`;
+ $("#map").innerHTML=`<svg viewBox="0 0 ${W} ${H}"><g fill="#fff" opacity=".22">${dots}</g><polyline points="${L.map(p=>X(p)+","+Y(p)).join(" ")}" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="3 5"/>${L.map(p=>{const x=X(p),y=Y(p),r=x>W*.6;let t="";if(!seen[p[0]]){seen[p[0]]=1;t=`<text x="${r?x-12:x+12}" y="${y+3.5}" text-anchor="${r?"end":"start"}" font-family="Archivo,Arial,sans-serif" font-weight="800" font-size="10" fill="#fff">${p[0].toUpperCase()}</text>`}return `<circle cx="${x}" cy="${y}" r="5" fill="#fff"/><circle cx="${x}" cy="${y}" r="9" fill="none" stroke="#fff" opacity=".5"/>${t}`}).join("")}</svg>`}
+</script>
+</body>
+</html>

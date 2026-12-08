@@ -358,7 +358,7 @@ function buildGeoParts({ W, f, X, Y, F, lonLo, lonHi, latLo, latHi, tolPx, minAr
       .slice(0, 6);
     if (big.length) {
       parts.lakeLabels = `<g class="tm-lake-labels">${big.map((l) =>
-        `<text x="${F2(l.cx)}" y="${F2(l.cy)}" text-anchor="middle" dominant-baseline="central" style="fill:${colors.lakeLabel};font-size:9px;letter-spacing:.12em;text-transform:uppercase;stroke:#fff;stroke-width:2.5;stroke-linejoin:round;paint-order:stroke">${escapeXml(l.lakeName)}</text>`
+        `<text x="${F2(l.cx)}" y="${F2(l.cy)}" text-anchor="middle" dominant-baseline="central" style="fill:${colors.lakeLabel};font-size:9px;letter-spacing:.12em;text-transform:uppercase;stroke:${colors.lakeLabelStroke};stroke-width:2.5;stroke-linejoin:round;paint-order:stroke">${escapeXml(l.lakeName)}</text>`
       ).join("")}</g>`;
     }
   }
@@ -428,7 +428,7 @@ function buildCities({ W, f, X, Y, F, lonLo, degPerPx, colors, markerPx }) {
   if (!out.length) return "";
   return `<g class="tm-cities">${out.map((c) =>
     `<circle cx="${F(c.x)}" cy="${F(c.y)}" r="${c.dotR}" style="fill:${colors.cityDot}" />` +
-    `<text x="${F(c.labelX)}" y="${F(c.y)}" text-anchor="${c.left ? "end" : "start"}" dominant-baseline="central" style="fill:${colors.cityLabel};font-size:9px;letter-spacing:.06em;stroke:#fff;stroke-width:2.5;stroke-linejoin:round;paint-order:stroke">${escapeXml(c.name)}</text>`
+    `<text x="${F(c.labelX)}" y="${F(c.y)}" text-anchor="${c.left ? "end" : "start"}" dominant-baseline="central" style="fill:${colors.cityLabel};font-size:9px;letter-spacing:.06em;stroke:${colors.cityLabelStroke};stroke-width:2.5;stroke-linejoin:round;paint-order:stroke">${escapeXml(c.name)}</text>`
   ).join("")}</g>`;
 }
 
@@ -486,10 +486,12 @@ export function buildTravelMapSvg(points, opts = {}) {
     coast: opts.coastStroke ?? "var(--map-coast, rgba(90,120,110,0.35))",
     lake: opts.lakeFill ?? "var(--map-lake, rgba(120,170,195,0.55))",
     lakeLabel: opts.lakeLabelFill ?? "var(--map-lake-label, #6B8EA6)",
+    lakeLabelStroke: opts.lakeLabelStroke ?? "#fff",
     border: opts.borderStroke ?? "var(--map-border, rgba(120,105,90,0.55))",
     borderDisputed: opts.borderDisputedStroke ?? "var(--map-border-disputed, rgba(160,120,80,0.55))",
     cityDot: opts.cityDotFill ?? "var(--map-city-dot, #8A5A44)",
     cityLabel: opts.cityLabelFill ?? "var(--map-city-label, #5C4436)",
+    cityLabelStroke: opts.cityLabelStroke ?? "#fff",
   };
 
   // 4) Cartografia (terra, laghi, confini) con dettaglio adattivo alla scala.

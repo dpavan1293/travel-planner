@@ -106,7 +106,7 @@ function routeStopsFromEntries(entries) {
     if (!rawPlace) continue;
     const stop = rawPlace.split(/\s*(?:->|→)\s*/).pop().trim().replace(/^Arrivo\s+/i, "");
     if (!stop || /partenza|^casa$|ritorno/i.test(stop) || stop === last) continue;
-    stops.push({ name: stop, date: iso });
+    stops.push({ name: stop, date: iso, image: String(entry.image || "").trim() });
     last = stop;
   }
   return stops;
@@ -324,7 +324,21 @@ export function buildParts({
   transport = "",
   tips = "",
   sourceUrl = "",
+  brandName = "Tucano Travel",
 }) {
+  const brand = String(brandName || "Tucano Travel").trim() || "Tucano Travel";
+  const brandEsc = escapeHtml(brand);
+  const brandUpper = escapeHtml(brand.toUpperCase());
+  const brandWords = brand.split(/\s+/).filter(Boolean);
+  const brandLogo = brandWords.length > 1
+    ? `${escapeHtml(brandWords[0].toLowerCase())}<i>${escapeHtml(brandWords.slice(1).join(" ").toLowerCase())}</i>`
+    : `<i>${escapeHtml(brand.toLowerCase())}</i>`;
+  const brandFooterTitle = brandWords.length > 1
+    ? `${escapeHtml(brandWords[0])}<br><em>${escapeHtml(brandWords.slice(1).join(" "))}.</em>`
+    : `<em>${brandEsc}.</em>`;
+  const brandCoverFallback = brandWords.length > 1
+    ? `${escapeHtml(brandWords[0])}<br><em>${escapeHtml(brandWords.slice(1).join(" "))}</em>`
+    : `<em>${brandEsc}</em>`;
   const sortedDayEntries = Object.entries(days || {}).sort(([a], [b]) => (a < b ? -1 : 1));
 
   let dateRangeLabel = "";
@@ -490,9 +504,7 @@ export function buildParts({
   const mapSection = mapExtra
     ? (() => {
         const points = routePointsFromList(mapExtra.locations || []);
-        if (!points.markers.length) {
-          return `<p class="section-label">Percorso</p><p class="muted">Aggiungi i luoghi alla scheda Mappa per vedere il percorso.</p>`;
-        }
+        if (!points.markers.length) return "";
         const svg = buildTravelMapSvg(points, { title: tripTitle || "" });
         return `<p class="section-label">Percorso</p><div class="map-frame">${svg}</div>`;
       })()
@@ -584,10 +596,8 @@ export function buildParts({
 
   const extrasGrid = `<div class="extras-col">${costsHtml}</div><div class="extras-col">${checklistHtml}</div>`;
 
-  const tipsHtml = tips
-    ? `<b>Da sapere prima di partire — </b>${escapeHtml(tips)}`
-    : "";
-  const tipsStyle = tips ? "" : ' style="display:none"';
+  const tipsHtml = "";
+  const tipsStyle = ' style="display:none"';
 
   const footerSrc = sourceUrl
     ? `Fonte itinerario · <a href="${escapeHtml(sourceUrl)}" target="_blank" rel="noopener">${escapeHtml(sourceUrl.replace("https://", ""))}</a>`
@@ -613,7 +623,7 @@ export function buildParts({
   const luxurySeason = firstDay ? SEASONS[firstDay.getMonth()] : "";
   const luxuryBarRight = luxurySeason ? `Travel journal · ${luxurySeason} ${luxuryYear}` : "Travel journal";
   const luxuryEyebrow = luxuryYear
-    ? `Tucano Travel ${luxuryYear}`
+    ? `${brandEsc} ${luxuryYear}`
     : escapeHtml(continent || country || "Itinerario di viaggio");
   const luxuryMetaDuration = nDays ? `${nDays} ${nDays === 1 ? "giorno" : "giorni"}` : "—";
   const luxuryMetaCountry = escapeHtml(country || continent || "Il viaggio");
@@ -626,7 +636,7 @@ export function buildParts({
   const luxuryCover = String(coverImageUrl || "").trim();
   const luxuryHeroArt = `<figure class="art-arch">
  ${luxuryCover ? `<img src="${escapeHtml(luxuryCover)}" alt="${escapeHtml(tripTitle || "Copertina del viaggio")}" onerror="this.style.display='none'">` : ""}
- <span class="art-fallback" aria-hidden="true">Tucano<br><em>Travel</em></span>
+ <span class="art-fallback" aria-hidden="true">${brandCoverFallback}</span>
 </figure>`;
 
   const luxuryStops = routeStopsFromEntries(sortedDayEntries);
@@ -736,7 +746,7 @@ export function buildParts({
     : "";
 
   const luxuryFooterRange = firstDay && lastDay ? luxuryMonthYearRange(firstDay, lastDay) : "";
-  const luxuryFooterLine = [escapeHtml(tripTitle || "Il mio viaggio"), "Tucano Travel", escapeHtml(luxuryFooterRange)].filter(Boolean).join(" · ");
+  const luxuryFooterLine = [escapeHtml(tripTitle || "Il mio viaggio"), brandEsc, escapeHtml(luxuryFooterRange)].filter(Boolean).join(" · ");
 
   // --- Fun-specific parts ---
 
@@ -768,22 +778,26 @@ export function buildParts({
   const funCover = String(coverImageUrl || "").trim();
   const funArch = `<div class="arch">
  ${funCover ? `<img src="${escapeHtml(funCover)}" alt="${escapeHtml(tripTitle || "Copertina del viaggio")}" onerror="this.style.display='none'">` : ""}
- <span class="arch-fallback" aria-hidden="true">Tucano<br><em>Travel</em></span>
+ <span class="arch-fallback" aria-hidden="true">${brandCoverFallback}</span>
 </div>`;
 
-  const funBadgeText = `TUCANO TRAVEL${funYear ? ` ${funYear}` : ""} · TUCANO TRAVEL${funYear ? ` ${funYear}` : ""} ·`;
+  const funBadgeText = `${brandUpper}${funYear ? ` ${funYear}` : ""} · ${brandUpper}${funYear ? ` ${funYear}` : ""} ·`;
   const funHeroArt = `${funArch}
 <svg class="badge" viewBox="0 0 120 120" aria-hidden="true"><defs><path id="fun-badge-circle" d="M60 60m-44 0a44 44 0 1 1 88 0a44 44 0 1 1-88 0"/></defs><circle cx="60" cy="60" r="58" fill="#d6ef5c" stroke="#1b1a17" stroke-width="3"/><text font-family="Bricolage Grotesque,sans-serif" font-weight="800" font-size="13.5" letter-spacing="2" fill="#1b1a17"><textPath href="#fun-badge-circle">${funBadgeText}</textPath></text><text x="60" y="70" text-anchor="middle" font-size="30">🌴</text></svg>
 <span class="sticker" style="right:20px;bottom:-14px;transform:rotate(-10deg)">✈️</span>`;
 
-  const funMarqueeBits = `${funStops.map((s) => `${escapeHtml(s.name)}<span>✦</span>`).join("")}Tucano Travel${funYear ? ` ${funYear}` : ""}<span>✦</span>`;
+  const funMarqueeBits = `${funStops.map((s) => `${escapeHtml(s.name)}<span>✦</span>`).join("")}${brandEsc}${funYear ? ` ${funYear}` : ""}<span>✦</span>`;
   const funMarquee = funMarqueeBits.repeat(2);
 
   const funStopWord = funStops.length === 1 ? "tappa" : "tappe";
   const funStopCount = NUMBER_WORDS[funStops.length] || String(funStops.length);
   const funRouteStops = funStops.map((s, i) => {
     const d = fromISO(s.date);
-    return `<article class="stop"><div class="n">${pad(i + 1)}</div><h3>${escapeHtml(s.name)}</h3><p>${funDayLong(d)}</p></article>`;
+    const hasPhoto = !!s.image;
+    const photoStyle = hasPhoto
+      ? ` style="background-image:linear-gradient(to top, rgba(27,26,23,.72) 0%, rgba(27,26,23,.18) 55%, rgba(27,26,23,.08) 100%), url('${escapeHtml(s.image)}'); background-size:cover; background-position:center;"`
+      : "";
+    return `<article class="stop${hasPhoto ? " has-photo" : ""}"${photoStyle}><div class="n">${pad(i + 1)}</div><h3>${escapeHtml(s.name)}</h3><p>${funDayLong(d)}</p></article>`;
   }).join("");
   const funRouteSection = funStops.length
     ? `
@@ -887,7 +901,189 @@ export function buildParts({
     : "";
 
   const funFooterRange = firstDay && lastDay ? luxuryMonthYearRange(firstDay, lastDay) : "";
-  const funFooterLine = [escapeHtml(tripTitle || "Il mio viaggio"), "Tucano Travel", escapeHtml(funFooterRange)].filter(Boolean).join(" · ");
+  const funFooterLine = [escapeHtml(tripTitle || "Il mio viaggio"), brandEsc, escapeHtml(funFooterRange)].filter(Boolean).join(" · ");
+
+  // --- Red-specific parts ---
+  const redTitleRaw = String(tripTitle || "Il mio viaggio").trim();
+  const redPartsTitle = redTitleRaw.split(/\s*(?:&|—|–)\s*/).filter(Boolean);
+  const redTitle = redPartsTitle.length > 1
+    ? `${escapeHtml(redPartsTitle[0].toUpperCase())} &amp;<br>${escapeHtml(redPartsTitle.slice(1).join(" & ").toUpperCase())}`
+    : escapeHtml(redTitleRaw.toUpperCase());
+  const redFooterTitle = redPartsTitle.length > 1
+    ? `${escapeHtml(redPartsTitle[0].toUpperCase())} &amp;<br><em>${escapeHtml(redPartsTitle.slice(1).join(" & ").toUpperCase())}</em>`
+    : `<em>${escapeHtml(redTitleRaw.toUpperCase())}</em>`;
+  const redCover = String(coverImageUrl || "").trim();
+  const redCoverShot = redCover
+    ? `<img src="${escapeHtml(redCover)}" alt="${escapeHtml(tripTitle || "Copertina del viaggio")}">`
+    : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M3 17l5-5 4 4 3-3 6 6"/></svg>INSERISCI QUI<br>LA TUA FOTO`;
+  const redLeadText = String(description || "").trim();
+  const redLead = redLeadText ? `<p class="sm">${escapeHtml(redLeadText)}</p>` : "";
+  const redFactsParts = [];
+  if (sortedDayEntries.length) {
+    const rfd = fromISO(sortedDayEntries[0][0]);
+    const rld = fromISO(sortedDayEntries[sortedDayEntries.length - 1][0]);
+    const rfmt = (d) => `${d.getDate()} ${MONTHS[d.getMonth()].slice(0, 3).toUpperCase()}`;
+    redFactsParts.push(`${rfmt(rfd)} — ${rfmt(rld)}`);
+    redFactsParts.push(`${nDays} ${nDays === 1 ? "GIORNO" : "GIORNI"}`);
+  }
+  if (country) {
+    const cc = country.split(/[,/&]+/).map((s) => s.trim()).filter(Boolean).length || 1;
+    redFactsParts.push(`${cc} ${cc === 1 ? "PAESE" : "PAESI"}`);
+  }
+  const redFacts = redFactsParts.join(" · ") || "ITINERARIO";
+
+  const redCards = funStops.map((s) => {
+    const d = fromISO(s.date);
+    const dateLabel = `${d.getDate()} ${MONTHS[d.getMonth()].slice(0, 3).toLowerCase()}`;
+    const dayNum = String(d.getDate());
+    const monthShort = MONTHS[d.getMonth()].slice(0, 3).toUpperCase();
+    const photo = s.image
+      ? `<div class="slot"><img src="${escapeHtml(s.image)}" alt="${escapeHtml(s.name)}"></div><span class="t">${escapeHtml(s.name)}</span><span class="p">${escapeHtml(dateLabel)}</span>`
+      : `<div class="slot noimg"><div class="date-big"><span class="date-day">${escapeHtml(dayNum)}</span><span class="date-month">${escapeHtml(monthShort)}</span></div></div><span class="t">${escapeHtml(s.name)}</span>`;
+    return `<article class="it"><div class="ph${s.image ? "" : " noimg"}">${photo}</div><p>${escapeHtml(s.name)}</p></article>`;
+  }).join("");
+  const redRouteCardsSection = funStops.length ? `
+<section class="panel" id="tappe">
+ <div class="cur"><h2>LE TAPPE<br>DEL VIAGGIO</h2><div><div class="red-scroll-btns"><button class="ar" id="nx-prev" aria-label="Indietro">←</button><button class="ar" id="nx" aria-label="Avanti">→</button></div></div></div>
+ <div class="rail" id="rail">${redCards}</div>
+</section>` : "";
+
+  const redRouteItems = funStops.map((s, i) => `<li><i>${pad(i + 1)}</i>${escapeHtml(s.name)}<span>${escapeHtml(country || "")}</span></li>`).join("");
+  const redMapSvg = funMapLocations.length ? (() => {
+    const points = routePointsFromList(funMapLocations.map(normalizeLocation).filter(Boolean));
+    if (!points.markers.length) return "";
+    return buildTravelMapSvg(points, {
+      size: 420,
+      title: "",
+      seaFill: "#d93a2a",
+      landFill: "#f7f5ee",
+      coastStroke: "rgba(247,245,238,.55)",
+      lakeFill: "#e24a3d",
+      lakeLabelFill: "#f7f5ee",
+      borderStroke: "rgba(31,31,31,.18)",
+      borderDisputedStroke: "rgba(31,31,31,.12)",
+      cityDotFill: "#f7f5ee",
+      cityLabelFill: "#f7f5ee",
+      routeStroke: "#1f1f1f",
+      routeCasing: "rgba(247,245,238,.95)",
+      routeWidth: 3,
+      routeDash: "2 8",
+      markerRing: "#f7f5ee",
+      markerBgs: ["#1f1f1f", "#1f1f1f", "#1f1f1f", "#1f1f1f", "#1f1f1f"],
+      markerText: "#f7f5ee",
+      markerRadius: 14,
+      markerStrokeWidth: 2.5,
+      markerTextSize: 12,
+      markerTextWeight: 800,
+      labelFill: "#f7f5ee",
+      labelSize: 15,
+      labelWeight: 800,
+      labelFont: "'Archivo',Arial,sans-serif",
+      labelTransform: "uppercase",
+      labelLetterSpacing: ".02em",
+      labelStroke: "#d93a2a",
+      labelStrokeWidth: 4,
+    });
+  })() : "";
+  const redRouteSection = (mapExtra && funMapLocations.length) ? `
+<section class="panel dark" id="rotta">
+ <div><h2>LA<br>ROTTA</h2><div class="sm">${escapeHtml(nDays ? `${nDays} ${nDays === 1 ? "giorno" : "giorni"}, un solo viaggio` : "Un solo viaggio")}</div><div class="dl"><span class="lab">DESTINAZIONI</span><ol>${redRouteItems}</ol></div></div>
+ <div class="stack">
+  <div id="map" class="red-map">${redMapSvg}</div>
+ </div>
+</section>` : "";
+
+  const redDays = sortedDayEntries.map(([iso, entry], idx) => {
+    const d = fromISO(iso);
+    const place = String(entry.place || "").trim().replace(/\s*(?:->|→)\s*/g, " → ");
+    const activities = (entry.activities || []).filter((a) => String(a || "").trim());
+    const cats = (entry.categories || []).filter(Boolean);
+    const dayLabel = `${d.getDate()} ${MONTHS[d.getMonth()].slice(0, 3).toLowerCase()}`;
+    return `<details${idx === 0 ? " open" : ""}><summary><span class="d">${escapeHtml(dayLabel)}</span><b>${escapeHtml(place || "Tappa")}</b></summary>${activities.length ? `<ul>${activities.map((a) => `<li>${escapeHtml(a)}</li>`).join("")}</ul>` : ""}${cats.length ? `<div class="cat">${cats.map((c) => escapeHtml(c)).join(" · ")}</div>` : ""}</details>`;
+  }).join("");
+  const dayImages = sortedDayEntries
+    .map(([iso, entry]) => {
+      const src = String(entry.image || "").trim();
+      if (!src) return null;
+      const d = fromISO(iso);
+      const place = String(entry.place || "").trim().replace(/\s*(?:->|→)\s*/g, " → ");
+      const label = place || `${d.getDate()} ${MONTHS[d.getMonth()].toLowerCase()}`;
+      return { src, label };
+    })
+    .filter(Boolean);
+  const galleryImages = (() => {
+    const out = [];
+    const seen = new Set();
+    const push = (src, label) => {
+      const v = String(src || "").trim();
+      if (!v || seen.has(v)) return;
+      seen.add(v);
+      out.push({ src: v, label: label || "" });
+    };
+    push(redCover, tripTitle || "Copertina");
+    dayImages.forEach((img) => push(img.src, img.label));
+    return out;
+  })();
+  const redGallerySlides = galleryImages.length
+    ? galleryImages.map((img, i) => `<img class="big-slide${i === 0 ? " active" : ""}" src="${escapeHtml(img.src)}" alt="${escapeHtml(img.label)}" loading="${i === 0 ? "eager" : "lazy"}">`).join("")
+    : `<div class="slot" style="inset:0;position:absolute"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M3 17l5-5 4 4 3-3 6 6"/></svg><span>INSERISCI QUI<br>LA TUA FOTO</span></div>`;
+  const redGallerySeg = galleryImages.length > 1
+    ? `<div class="seg" id="big-seg">${galleryImages.map((_, i) => `<i class="${i === 0 ? "on" : ""}" data-idx="${i}"></i>`).join("")}</div>`
+    : (galleryImages.length === 1 ? `<div class="seg" id="big-seg"><i class="on" data-idx="0"></i></div>` : "");
+  const redGalleryNav = galleryImages.length > 1
+    ? `<button class="big-nav prev" id="big-prev" aria-label="Foto precedente">←</button><button class="big-nav next" id="big-next" aria-label="Foto successiva">→</button>`
+    : "";
+  const redDayRange = sortedDayEntries.length ? (() => {
+    const fd = fromISO(sortedDayEntries[0][0]); const ld = fromISO(sortedDayEntries[sortedDayEntries.length - 1][0]);
+    return `dal ${fd.getDate()} ${MONTHS[fd.getMonth()].toLowerCase()} al ${ld.getDate()} ${MONTHS[ld.getMonth()].toLowerCase()}`;
+  })() : "";
+  const redDaysSection = sortedDayEntries.length ? `
+<section class="panel" id="giorni">
+ <div class="days">
+  <div><h2>GIORNO<br>PER GIORNO</h2><p class="sm">Le tappe e le attività dell\u2019itinerario ${brandEsc}${redDayRange ? `, ${escapeHtml(redDayRange)}` : ""}.</p><div id="days">${redDays}</div></div>
+  <div class="big" id="big">${redGallerySlides}${redGallerySeg}${redGalleryNav}</div>
+ </div>
+</section>` : "";
+
+  const redBudgetRows = costRowsFromExtras(extras);
+  const redBudgetSection = redBudgetRows.length ? `
+<section class="panel" id="budget">
+ <div class="bud">
+  <div><h2>BUDGET</h2><div class="fig">${escapeHtml(redBudgetRows[0].value)}</div><p class="sm">Budget indicativo per il viaggio. Il costo effettivo dipenderà da prenotazioni e scelte delle strutture.</p></div>
+  <div class="bl">${redBudgetRows.map((r, i) => `<div><span>${escapeHtml(r.desc)}</span><b>${escapeHtml(r.value)}</b></div>`).join("")}</div>
+ </div>
+</section>` : "";
+
+  const redFlightItems = flightItemsFromExtras(extras);
+  const redFlightHtml = redFlightItems.length
+    ? `<div class="rxcard"><h3>Voli</h3><div class="rxflights">${redFlightItems.map((f) => `
+      <div class="rxflight">
+        <div class="rxflight-meta">${[f.number, f.airline].filter(Boolean).map((v) => escapeHtml(v)).join(" · ") || "Volo"}</div>
+        <div class="rxflight-route">
+          <span><strong>${escapeHtml(f.depCity) || "—"}</strong>${f.depTime ? `<em>${escapeHtml(f.depTime)}</em>` : ""}</span>
+          <span class="rxarrow">→</span>
+          <span><strong>${escapeHtml(f.arrCity) || "—"}</strong>${f.arrTime ? `<em>${escapeHtml(f.arrTime)}</em>` : ""}</span>
+        </div>
+      </div>`).join("")}</div></div>`
+    : "";
+  const redListBlocks = (extras || [])
+    .filter((e) => e.type !== "costs" && e.type !== "map" && e.type !== "flight")
+    .map((e) => {
+      const meta = EXTRA_META.find((t) => t.id === e.type) || DEFAULT_EXTRA_META;
+      const lines = (e.lines || []).filter((l) => String(l.text || "").trim());
+      if (!lines.length) return "";
+      const isPacking = e.type === "packing";
+      return `<div class="rxcard"><h3>${escapeHtml(e.title || meta.label)}</h3><ul class="rxlist">${lines.map((l) => `<li>${isPacking ? `<span class="chk${l.done ? " done" : ""}"></span>` : `<span class="dot"></span>`}<span>${escapeHtml(l.text)}</span></li>`).join("")}</ul></div>`;
+    })
+    .join("");
+  const redExtraBlocks = `${redFlightHtml}${redListBlocks}`;
+  const redExtrasSection = redExtraBlocks
+    ? `
+<section class="panel" id="extras">
+ <div><h2>PRIMA DI<br>PARTIRE</h2><p class="sm">Voli, note e indicazioni pratiche per affrontare il viaggio con serenità.</p></div>
+ ${redExtraBlocks ? `<div class="rxgrid">${redExtraBlocks}</div>` : ""}
+</section>`
+    : "";
 
   return {
     title: tripTitle || "Il mio viaggio",
@@ -943,6 +1139,22 @@ export function buildParts({
     funBudgetSection,
     funExtrasSection,
     funFooterLine,
+    // Red-specific
+    redTitle,
+    redCoverShot,
+    redLead,
+    redFacts,
+    redRouteCardsSection,
+    redRouteSection,
+    redDaysSection,
+    redBudgetSection,
+    redExtrasSection,
+    redFooterTitle,
+    // Brand
+    brandName: brandEsc,
+    brandLogo,
+    brandFooterTitle,
+    brandUpper,
   };
 }
 
@@ -1004,5 +1216,21 @@ export function renderExportTemplate(template, parts) {
   if (parts.funBudgetSection !== undefined) html = insert(html, "{{FUN_BUDGET_SECTION}}", parts.funBudgetSection);
   if (parts.funExtrasSection !== undefined) html = insert(html, "{{FUN_EXTRAS_SECTION}}", parts.funExtrasSection);
   if (parts.funFooterLine !== undefined) html = insert(html, "{{FUN_FOOTER_LINE}}", parts.funFooterLine);
+  // Brand tokens
+  if (parts.brandName !== undefined) html = insert(html, "{{BRAND_NAME}}", parts.brandName);
+  if (parts.brandLogo !== undefined) html = insert(html, "{{BRAND_LOGO}}", parts.brandLogo);
+  if (parts.brandFooterTitle !== undefined) html = insert(html, "{{BRAND_FOOTER_TITLE}}", parts.brandFooterTitle);
+  if (parts.brandUpper !== undefined) html = insert(html, "{{BRAND_UPPER}}", parts.brandUpper);
+  // Red-specific tokens
+  if (parts.redTitle !== undefined) html = insert(html, "{{RED_TITLE}}", parts.redTitle);
+  if (parts.redCoverShot !== undefined) html = insert(html, "{{RED_COVER_SHOT}}", parts.redCoverShot);
+  if (parts.redLead !== undefined) html = insert(html, "{{RED_LEAD}}", parts.redLead);
+  if (parts.redFacts !== undefined) html = insert(html, "{{RED_FACTS}}", parts.redFacts);
+  if (parts.redRouteCardsSection !== undefined) html = insert(html, "{{RED_ROUTE_CARDS_SECTION}}", parts.redRouteCardsSection);
+  if (parts.redRouteSection !== undefined) html = insert(html, "{{RED_ROUTE_SECTION}}", parts.redRouteSection);
+  if (parts.redDaysSection !== undefined) html = insert(html, "{{RED_DAYS_SECTION}}", parts.redDaysSection);
+  if (parts.redBudgetSection !== undefined) html = insert(html, "{{RED_BUDGET_SECTION}}", parts.redBudgetSection);
+  if (parts.redExtrasSection !== undefined) html = insert(html, "{{RED_EXTRAS_SECTION}}", parts.redExtrasSection);
+  if (parts.redFooterTitle !== undefined) html = insert(html, "{{RED_FOOTER_TITLE}}", parts.redFooterTitle);
   return html;
 }
