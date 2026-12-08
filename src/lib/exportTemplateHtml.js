@@ -1406,7 +1406,8 @@ details li:before{content:"";position:absolute;left:0;top:14px;width:6px;height:
     function apply(v, animate, duration){
       open=Math.max(0,Math.min(MAX_OPEN,v));
       var y = -(open * travel);
-      shade.style.transition = animate ? 'transform ' + (duration || 0.28) + 's ease' : 'none';
+      var ms = duration || 0.28;
+      shade.style.transition = animate ? 'transform ' + ms + 's ease' : 'none';
       shade.style.transform = 'translateY(' + y + 'px)';
     }
     // All'apertura della pagina il finestrino parte chiuso e poi si apre da solo.

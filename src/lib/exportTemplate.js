@@ -97,16 +97,34 @@ function normalizeLocation(loc) {
 }
 
 // Estrae le tappe principali dalle giornate, saltando partenze, ritorni e
-// località ripetute consecutive. Usato dai template luxury e fun.
+// località ripetute consecutive. Usato dai template luxury, fun e red.
 function routeStopsFromEntries(entries) {
+  const stopName = (entry) => {
+    const rawPlace = String(entry.place || "").trim();
+    if (!rawPlace) return "";
+    return rawPlace.split(/\s*(?:->|→)\s*/).pop().trim().replace(/^Arrivo\s+/i, "");
+  };
+  const skipStop = (stop) => !stop || /partenza|^casa$|ritorno/i.test(stop);
+
+  // Prima raccolta: per ogni destinazione, la prima foto disponibile tra tutte
+  // le giornate che la condividono. Serve quando il primo giorno della tappa
+  // non ha un'immagine ma un giorno successivo con la stessa destinazione sì.
+  const imageByStop = new Map();
+  for (const [, entry] of entries) {
+    const stop = stopName(entry);
+    const image = String(entry.image || "").trim();
+    if (skipStop(stop) || !image) continue;
+    const key = stop.toLowerCase();
+    if (!imageByStop.has(key)) imageByStop.set(key, image);
+  }
+
   const stops = [];
   let last = "";
   for (const [iso, entry] of entries) {
-    const rawPlace = String(entry.place || "").trim();
-    if (!rawPlace) continue;
-    const stop = rawPlace.split(/\s*(?:->|→)\s*/).pop().trim().replace(/^Arrivo\s+/i, "");
-    if (!stop || /partenza|^casa$|ritorno/i.test(stop) || stop === last) continue;
-    stops.push({ name: stop, date: iso, image: String(entry.image || "").trim() });
+    const stop = stopName(entry);
+    if (skipStop(stop) || stop === last) continue;
+    const image = String(entry.image || "").trim() || imageByStop.get(stop.toLowerCase()) || "";
+    stops.push({ name: stop, date: iso, image });
     last = stop;
   }
   return stops;
@@ -754,9 +772,26 @@ export function buildParts({
 
   let funLeadText = String(description || "").trim();
   if (!funLeadText && funStops.length && nDays) {
-    const names = funStops.map((s) => s.name);
-    const where = names.length > 1 ? `tra ${names[0]} e ${names[names.length - 1]}` : `a ${names[0]}`;
-    funLeadText = `Un itinerario di ${nDays} ${nDays === 1 ? "giorno" : "giorni"} ${where}, da vivere senza fretta.`;
+    const names = [...new Set(funStops.map((s) => s.name).filter(Boolean))];
+    let where = "";
+    if (names.length === 1) {
+      where = `a ${names[0]}`;
+    } else if (names.length > 1) {
+      // Scegli 2 o 3 destinazioni a caso (tutte se sono solo 2), mantenendo
+      // l'ordine in cui compaiono nell'itinerario.
+      const count = names.length >= 3 ? 2 + Math.floor(Math.random() * 2) : names.length;
+      const indices = names.map((_, i) => i);
+      for (let i = indices.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [indices[i], indices[j]] = [indices[j], indices[i]];
+      }
+      const picked = indices.slice(0, count).sort((a, b) => a - b).map((i) => names[i]);
+      const list = picked.length === 2
+        ? `${picked[0]} e ${picked[1]}`
+        : `${picked.slice(0, -1).join(", ")} e ${picked[picked.length - 1]}`;
+      where = `tra ${list}`;
+    }
+    if (where) funLeadText = `Un itinerario di ${nDays} ${nDays === 1 ? "giorno" : "giorni"} ${where}.`;
   }
   const funLead = funLeadText ? `<p class="lead">${escapeHtml(funLeadText)}</p>` : "";
 
