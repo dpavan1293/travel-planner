@@ -221,18 +221,6 @@ function funDayLong(d) {
   return `${WEEKDAYS_LONG[d.getDay()].toLowerCase()} ${d.getDate()} ${MONTHS[d.getMonth()].toLowerCase()}`;
 }
 
-function funCountryInfo(locations, country) {
-  const fromLocations = (locations || [])
-    .map((l) => String(l.name || "").split(",").pop().trim())
-    .filter(Boolean);
-  let count = new Set(fromLocations.map((n) => n.toLowerCase())).size;
-  if (!count && String(country || "").trim()) {
-    const parts = String(country).split(/,|&| e /i).map((s) => s.trim()).filter(Boolean);
-    count = new Set(parts.map((p) => p.toLowerCase())).size || 1;
-  }
-  return { count, label: count === 1 ? "Paese" : "Paesi" };
-}
-
 function funGoogleMaps(p) {
   const lat = Number(p.lat);
   const lon = Number(p.lon ?? p.lng);
@@ -762,8 +750,7 @@ export function buildParts({
     ? (mapExtra.locations || []).filter((l) => l && String(l.name || "").trim())
     : [];
   const funGeoLocations = funMapLocations.map(normalizeLocation).filter(Boolean);
-  const funCountry = funCountryInfo(funMapLocations, country);
-  const funCountries = funCountry.count ? `${funCountry.count} ${funCountry.label}` : "Un viaggio";
+  const funCountries = funStops.length ? `${funStops.length} ${funStops.length === 1 ? "tappa" : "tappe"}` : "—";
 
   let funLeadText = String(description || "").trim();
   if (!funLeadText && funStops.length && nDays) {
@@ -1046,11 +1033,13 @@ export function buildParts({
 </section>` : "";
 
   const redBudgetRows = costRowsFromExtras(extras);
+  const redBudgetTotal = redBudgetRows.reduce((sum, r) => sum + euroNumber(r.value), 0);
+  const redBudgetFigure = redBudgetTotal > 0 ? `€ ${euroFormat(redBudgetTotal)}` : "—";
   const redBudgetSection = redBudgetRows.length ? `
 <section class="panel" id="budget">
  <div class="bud">
-  <div><h2>BUDGET</h2><div class="fig">${escapeHtml(redBudgetRows[0].value)}</div><p class="sm">Budget indicativo per il viaggio. Il costo effettivo dipenderà da prenotazioni e scelte delle strutture.</p></div>
-  <div class="bl">${redBudgetRows.map((r, i) => `<div><span>${escapeHtml(r.desc)}</span><b>${escapeHtml(r.value)}</b></div>`).join("")}</div>
+  <div><h2>BUDGET</h2><div class="fig">${redBudgetFigure}</div><p class="sm">Budget indicativo per il viaggio. Il costo effettivo dipenderà da prenotazioni e scelte delle strutture.</p></div>
+  <div class="bl">${redBudgetRows.map((r) => `<div><span>${escapeHtml(r.desc)}</span><b>${escapeHtml(r.value)}</b></div>`).join("")}</div>
  </div>
 </section>` : "";
 

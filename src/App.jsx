@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import storage, { authHeaders, onStorageError } from "./storage";
 import netlifyIdentity from "netlify-identity-widget";
 import toucanImage from "./assets/toucan.png";
-import { Plane, Luggage, FileText, Moon, Plus, X, Check, ChevronLeft, ChevronRight, ChevronUp, ChevronDown, Trash2, GripVertical, CalendarRange, Printer, ArrowLeft, MapPin, ShieldCheck, Syringe, StickyNote, Receipt, ArrowRight, Archive, ArchiveRestore, MoreVertical, LogOut, Image as ImageIcon, Search, ArrowLeftRight, Copy, Share2, Map as MapIcon, Sparkles, Globe, Clock, Mountain, Wallet, Sun, Navigation } from "lucide-react";
+import { Plane, Luggage, FileText, Moon, Plus, X, Check, ChevronLeft, ChevronRight, ChevronUp, ChevronDown, Trash2, GripVertical, CalendarRange, Printer, ArrowLeft, MapPin, ShieldCheck, Syringe, StickyNote, Receipt, ArrowRight, Archive, ArchiveRestore, MoreVertical, LogOut, Image as ImageIcon, Search, ArrowLeftRight, Copy, Share2, Send, Map as MapIcon, Sparkles, Globe, Clock, Mountain, Wallet, Sun, Navigation, RotateCcw } from "lucide-react";
 const itineraryModules = import.meta.glob("./data/itineraries/*.json", { eager: true });
 const PUBLIC_ITINERARIES = {
   itineraries: Object.values(itineraryModules).map((m) => m.default),
@@ -2220,10 +2220,10 @@ function TripLauncher({ trips, onCreate, onOpen, onDelete, onDuplicate, onArchiv
                   Esporta itinerari (JSON)
                 </button>
               )}
-              <label className="data-tool">
+              <button type="button" className="data-tool" onClick={() => { if (fileInputRef.current) { fileInputRef.current.value = ""; fileInputRef.current.click(); } }}>
                 Importa itinerario (JSON)
-                <input ref={fileInputRef} type="file" accept=".json,application/json" style={{ display: "none" }} onChange={handleImportFile} />
-              </label>
+              </button>
+              <input ref={fileInputRef} type="file" accept=".json,application/json" style={{ display: "none" }} onChange={handleImportFile} />
             </div>
             <p className="app-version">TucanoPlanner v1.2.0 — by Diego</p>
         </div>
@@ -2383,6 +2383,7 @@ function PlannerView({ tripId, onBack, onTitleChange, onCoverChange, publicTripI
 
   useEffect(() => {
     if (isPublicAdmin && publicTripData) {
+      try { localStorage.setItem(`tp-snapshot:${tripId}`, JSON.stringify({ savedAt: Date.now(), value: JSON.stringify(publicTripData) })); } catch {}
       const data = publicTripData;
       if (data.title) setTripTitle(data.title);
       if (data.coverUrl) { setCoverImageUrl(data.coverUrl); setShowCoverInput(true); }
@@ -2427,6 +2428,7 @@ function PlannerView({ tripId, onBack, onTitleChange, onCoverChange, publicTripI
       try {
         const res = await storage.get(`trip:${tripId}`);
         if (res && res.value) {
+          try { localStorage.setItem(`tp-snapshot:${tripId}`, JSON.stringify({ savedAt: Date.now(), value: res.value })); } catch {}
           const data = JSON.parse(res.value);
           if (data.tripTitle) setTripTitle(data.tripTitle);
           if (data.coverImageUrl) { setCoverImageUrl(data.coverImageUrl); setShowCoverInput(true); }
@@ -2775,6 +2777,65 @@ function PlannerView({ tripId, onBack, onTitleChange, onCoverChange, publicTripI
 
   const sortedDayEntries = Object.entries(days).sort(([a], [b]) => (a < b ? -1 : 1));
 
+  const restoreSnapshot = async () => {
+    let snap = null;
+    try { snap = JSON.parse(localStorage.getItem(`tp-snapshot:${tripId}`) || "null"); } catch {}
+    if (!snap?.value) {
+      alert("Nessuna versione precedente trovata per questo itinerario.");
+      return;
+    }
+    const when = snap.savedAt ? new Date(snap.savedAt).toLocaleString("it-IT") : "";
+    const ok = window.confirm(`Ripristinare la versione precedente all'apertura${when ? ` (${when})` : ""}?\n\nLe modifiche attuali verranno sostituite.`);
+    if (!ok) return;
+    try {
+      const data = JSON.parse(snap.value);
+      if (data.tripTitle) setTripTitle(data.tripTitle);
+      setCoverImageUrl(data.coverImageUrl || "");
+      setShowCoverInput(!!data.coverImageUrl);
+      if (data.days) {
+        const migrated = {};
+        Object.entries(data.days).forEach(([iso, d]) => {
+          migrated[iso] = {
+            place: d.place || "",
+            activities: d.activities && d.activities.length ? d.activities : [""],
+            accommodation: d.accommodation || "",
+            categories: d.categories || (d.category ? [d.category] : []),
+            image: d.image || "",
+          };
+        });
+        setDays(fillGaps(migrated));
+        const isoKeys = Object.keys(migrated).sort();
+        if (isoKeys.length) {
+          const earliest = isoKeys[0];
+          const latest = isoKeys[isoKeys.length - 1];
+          const startDate = fromISO(earliest);
+          setCurrentMonth(new Date(startDate.getFullYear(), startDate.getMonth(), 1));
+          setRangeStart(earliest);
+          setRangeEnd(latest);
+          setShowRangeForm(false);
+        } else {
+          setShowRangeForm(true);
+          setRangeStart(""); setRangeEnd("");
+        }
+      } else {
+        setDays({});
+        setShowRangeForm(true);
+        setRangeStart(""); setRangeEnd("");
+      }
+      if (data.extras) {
+        const migratedExtras = data.extras.map((e) =>
+          e.type === "flight" && (!e.flights || !e.flights.length) ? { ...e, flights: [emptyFlight()] } : e
+        );
+        setExtras(migratedExtras);
+      } else {
+        setExtras([]);
+      }
+      setSelected(null);
+    } catch (e) {
+      alert("Impossibile ripristinare la versione precedente.");
+    }
+  };
+
   const exportItinerary = () => {
     setShowTemplatePicker(true);
   };
@@ -2835,14 +2896,17 @@ function PlannerView({ tripId, onBack, onTitleChange, onCoverChange, publicTripI
               <button
                 className="icon-btn"
                 onClick={() => { setShowSharePanel(true); if (shareStatus === "idle") generateShareLink(); }}
-                aria-label="Condividi viaggio"
-                title="Condividi"
+                aria-label="Condividi itinerario"
+                title="Condividi itinerario"
               >
                 <Share2 size={16} />
               </button>
             )}
+            <button className="icon-btn" onClick={restoreSnapshot} disabled={!loaded} aria-label="Ripristina versione precedente" title="Ripristina versione prima dell'apertura">
+              <RotateCcw size={16} />
+            </button>
             <button className="export-btn" onClick={exportItinerary} disabled={!loaded || isPublicAdmin}>
-              <Printer size={14} /> Esporta itinerario
+              <Send size={14} /> Invia itinerario
             </button>
           </div>
         </div>

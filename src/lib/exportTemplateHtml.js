@@ -845,7 +845,176 @@ footer p{color:var(--mute);font-size:12px;letter-spacing:.12em;text-transform:up
    <div class="chips">
     <div class="chip"><b>{{FUN_DATE_RANGE}}</b><small>Le date del viaggio</small></div>
     <div class="chip"><b>{{FUN_DURATION}}</b><small>Tra cultura e natura</small></div>
-    <div class="chip"><b>{{FUN_COUNTRIES}}</b><small>Un solo viaggio</small></div>
+    <div class="chip"><b>{{FUN_COUNTRIES}}</b><small>Le tappe del viaggio</small></div>
+   </div>
+  </div>
+  <div class="art">
+   {{FUN_HERO_ART}}
+  </div>
+ </header>
+
+ <div class="marq"><div>{{FUN_MARQUEE}}</div></div>
+
+ {{FUN_ROUTE_SECTION}}
+
+ <section id="planner">
+  <div class="sh"><h2>La nostra<br><em>avventura</em></h2><p>Giorno per giorno, tappa dopo tappa. Segui l’itinerario Tucano Planner.</p></div>
+  <div class="mason">{{FUN_DAYS}}</div>
+ </section>
+
+ {{FUN_MAP_SECTION}}
+ {{FUN_BUDGET_SECTION}}
+ {{FUN_EXTRAS_SECTION}}
+
+ <footer><div class="t">{{BRAND_FOOTER_TITLE}}</div><p>{{FUN_FOOTER_LINE}}</p></footer>
+</div>
+</body>
+</html>
+`;
+
+
+const FUN_LIGHT = `<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{BRAND_NAME}} — {{TITLE}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fdf9ef;--ink:#1b1a17;--mute:#6b6458;--card:#fffaf0;--sun:#ffd96a;--pap:#ff7d52;--lime:#e4f3a4;--sea:#bdeaee;--pink:#ffcddb;--lil:#ddd1ff;--teal:#16807f;
+--sans:'Bricolage Grotesque',system-ui,sans-serif;--serif:'Instrument Serif',Georgia,serif;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-behavior:smooth;scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*:before,*:after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);overflow-x:hidden;
+background-image:radial-gradient(circle,#0000000f 1.2px,transparent 1.4px);background-size:22px 22px}
+a{color:inherit}
+.wrap{max-width:1240px;margin:auto;padding:18px clamp(14px,3vw,34px) 70px}
+nav.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px}
+.logo{font-weight:800;letter-spacing:-.02em;font-size:20px}.logo i{font-family:var(--serif);font-weight:400;color:var(--pap)}
+/* hero */
+.hero{display:grid;grid-template-columns:1.25fr .75fr;gap:clamp(14px,3vw,40px);align-items:center;position:relative;padding:clamp(10px,3vw,30px) 0}
+.hero>*{min-width:0}
+.kicker{display:inline-block;background:var(--lime);color:#1b1a17;border:2px solid var(--ink);padding:6px 14px;border-radius:99px;font-weight:600;font-size:13px;transform:rotate(-2deg)}
+h1{margin:18px 0 6px;font-weight:800;font-size:clamp(56px,11.5vw,168px);line-height:.82;letter-spacing:-.06em}
+h1 em{font-family:var(--serif);font-weight:400;font-style:italic;color:var(--pap);letter-spacing:-.02em;font-size:.8em;margin:0 .06em}
+h1 .o{-webkit-text-stroke:2px var(--ink);color:transparent}
+.lead{font-family:var(--serif);font-size:clamp(20px,2.3vw,28px);line-height:1.2;max-width:480px;margin:18px 0 22px}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{border:2px solid var(--ink);border-radius:18px;padding:10px 16px;color:#1b1a17;box-shadow:3px 3px 0 #1b1a1766}
+.chip b{display:block;font-size:22px;letter-spacing:-.03em}.chip small{font-size:11px;font-weight:600;opacity:.75}
+.chip:nth-child(1){background:var(--pink);transform:rotate(-2deg)}.chip:nth-child(2){background:var(--sea);transform:rotate(1.5deg)}.chip:nth-child(3){background:var(--sun);transform:rotate(-1deg)}
+.art{position:relative;justify-self:center;width:min(100%,380px)}
+.art .arch{position:relative;width:100%;aspect-ratio:300/380;border:3px solid var(--ink);border-radius:999px 999px 28px 28px;box-shadow:6px 6px 0 #1b1a1766;background:linear-gradient(160deg,var(--sun),var(--pink));overflow:hidden}
+.art .arch img{position:absolute;inset:0;z-index:1;display:block;width:100%;height:100%;object-fit:cover}
+.arch-fallback{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font:800 clamp(26px,4vw,40px)/.95 var(--sans);letter-spacing:-.04em;color:#1b1a17}
+.arch-fallback em{font-family:var(--serif);font-weight:400;color:var(--pap)}
+.badge{position:absolute;left:-34px;bottom:34px;width:128px;z-index:3;animation:spin 22s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.sticker{position:absolute;z-index:3;font-size:44px;filter:drop-shadow(3px 3px 0 var(--ink))}
+@media(prefers-reduced-motion:reduce){.badge{animation:none}}
+/* marquee */
+.marq{margin:46px -40px 0;background:var(--sun);color:var(--ink);border-block:2px solid var(--ink);padding:14px 0;transform:rotate(-1.2deg);overflow:hidden;white-space:nowrap}
+.marq div{display:inline-block;animation:mq 30s linear infinite;font:800 26px var(--sans);letter-spacing:-.02em}
+.marq span{font-family:var(--serif);font-style:italic;font-weight:400;color:var(--pap);margin:0 18px}
+@keyframes mq{to{transform:translateX(-50%)}}
+/* sections */
+section{margin-top:78px}
+.sh{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:26px}
+h2{margin:0;font-size:clamp(40px,7vw,86px);line-height:.88;letter-spacing:-.055em;font-weight:800}
+h2 em{font-family:var(--serif);font-weight:400;color:var(--pap);letter-spacing:-.02em}
+.sh p{margin:0;max-width:320px;color:var(--mute);font-size:14px;line-height:1.5}
+/* route */
+.rail{display:flex;gap:16px;overflow-x:auto;padding:10px 4px 26px;scroll-snap-type:x mandatory}
+.stop{flex:0 0 190px;scroll-snap-align:start;border:2px solid var(--ink);border-radius:999px 999px 24px 24px;padding:70px 20px 26px;min-height:290px;color:#1b1a17;box-shadow:4px 4px 0 #1b1a1766;text-align:center;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px}
+.stop:nth-child(4n+1){background:var(--sun)}.stop:nth-child(4n+2){background:var(--pink)}.stop:nth-child(4n+3){background:var(--lime)}.stop:nth-child(4n){background:var(--sea)}
+.stop:nth-child(even){margin-top:34px}
+.stop .n{font:italic 64px/1 var(--serif)}.stop h3{margin:0;font-size:21px;letter-spacing:-.03em;line-height:1}.stop p{margin:0;font-size:12px;font-weight:600;opacity:.75}
+.stop.has-photo{color:#fffaf2;background-color:#6b6258}
+.stop.has-photo p{opacity:.9;text-shadow:0 1px 8px rgba(0,0,0,.35)}
+.stop.has-photo h3,.stop.has-photo .n{text-shadow:0 1px 10px rgba(0,0,0,.35)}
+/* days */
+.mason{columns:3 300px;column-gap:18px}
+.day{break-inside:avoid;margin:0 0 18px;border:2px solid var(--ink);border-radius:28px;padding:18px 22px 20px;color:#1b1a17;box-shadow:4px 4px 0 #1b1a1766;position:relative;transition:transform .2s}
+.day:hover{transform:rotate(-.8deg) translateY(-3px)}
+.day.cultura,.day.natura,.day.mare,.day.citta,.day.trasferimento,.day.animali,.day.avventura,.day.none{background:var(--card);color:var(--ink)}
+.dn{display:flex;align-items:baseline;gap:10px;margin:0}
+.dn b{font-size:54px;line-height:.8;letter-spacing:-.07em;font-weight:800;-webkit-text-stroke:2px currentColor;color:transparent}
+.dn span{font:600 12px var(--sans);text-transform:uppercase;letter-spacing:.1em}
+.day h3{font:400 30px/1 var(--serif);margin:8px 0 12px;letter-spacing:-.01em}
+.day ul{list-style:none;padding:0;margin:0;display:grid;gap:8px;font-size:13.5px;line-height:1.4}
+.day li{padding-left:20px;position:relative}.day li:before{content:"✦";position:absolute;left:0;top:0;font-size:12px}
+.day .stay{margin:14px 0 0;display:flex;gap:8px;align-items:baseline;font-size:12.5px;line-height:1.4;font-weight:600;opacity:.8}
+.day .stay span{font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;opacity:.7}
+.muted{margin:0;font-size:13.5px;opacity:.75}
+.tg{display:flex;gap:6px;flex-wrap:wrap;margin-top:16px}
+.tg i{font:600 10.5px var(--sans);font-style:normal;text-transform:uppercase;letter-spacing:.08em;border:1.5px solid currentColor;border-radius:99px;padding:4px 10px}
+/* map */
+.mapbox{display:grid;grid-template-columns:1.1fr .9fr;gap:18px}
+.mapcard{background:var(--sea);border:2px solid var(--ink);border-radius:32px;box-shadow:5px 5px 0 #1b1a1766;overflow:hidden;position:relative;color:#1b1a17}
+.mapcard svg{display:block;width:100%}
+.tm-root{font-family:var(--sans)}
+.list{display:grid;gap:10px;align-content:start}
+.list a{display:flex;align-items:center;gap:14px;text-decoration:none;background:var(--card);border:2px solid var(--ink);border-radius:20px;padding:12px 16px;transition:.15s}
+.list a:hover{background:var(--sun);color:#1b1a17;transform:translateX(5px)}
+.list b{width:38px;height:38px;border-radius:50%;background:var(--pap);color:#1b1a17;border:2px solid var(--ink);display:grid;place-items:center;flex:none;font-size:15px}
+.list strong{font-size:15px;display:block}.list small{color:var(--mute);font-size:12px}
+.list a:hover small{color:#1b1a17}
+/* budget */
+.bud{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:stretch}
+.big{background:var(--pap);color:#1b1a17;border:2px solid var(--ink);border-radius:36px;padding:clamp(24px,4vw,44px);box-shadow:5px 5px 0 #1b1a1766;display:flex;flex-direction:column;justify-content:space-between;gap:30px;transform:rotate(-1deg)}
+.big small{font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.1em}
+.big strong{font-size:clamp(70px,13vw,150px);line-height:.85;letter-spacing:-.07em;font-weight:800}
+.big p{margin:0;font-size:14px;line-height:1.45;max-width:340px}
+.rows{display:grid;gap:12px}
+.row{border:2px solid var(--ink);border-radius:24px;padding:18px 22px;display:flex;justify-content:space-between;align-items:center;gap:14px;color:#1b1a17;box-shadow:4px 4px 0 var(--ink)}
+.row:nth-child(4n+1){background:var(--lime)}.row:nth-child(4n+2){background:var(--sea)}.row:nth-child(4n+3){background:var(--sun)}.row:nth-child(4n){background:var(--pink)}
+.row span{font:400 22px var(--serif)}.row b{font-size:20px;letter-spacing:-.03em;text-align:right}
+.note{font-size:12.5px;color:var(--mute);line-height:1.55;margin-top:20px;max-width:640px}
+/* extras */
+.xgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.xcard{border:2px solid var(--ink);border-radius:28px;background:var(--card);color:var(--ink);box-shadow:4px 4px 0 #1b1a1766;padding:24px}
+.xcard h3{font:400 30px/1 var(--serif);margin:0 0 16px;letter-spacing:-.01em}
+.xlist{list-style:none;padding:0;margin:0;display:grid;gap:9px;font-size:13.5px;line-height:1.4}
+.xlist li{display:flex;gap:10px;align-items:flex-start}
+.xlist .chk{flex:0 0 auto;width:14px;height:14px;margin-top:2px;border:2px solid var(--ink);border-radius:4px;background:var(--card)}
+.xlist .chk.done{background:var(--lime)}
+.xlist .dot{flex:0 0 auto;width:7px;height:7px;margin-top:7px;border-radius:50%;background:var(--pap)}
+.xflights{display:flex;flex-direction:column;gap:12px}
+.xflight{padding:12px 0;border-top:2px solid color-mix(in srgb,var(--ink) 15%,transparent)}
+.xflight:first-child{border-top:0;padding-top:0}
+.xflight-meta{font:600 10.5px var(--sans);text-transform:uppercase;letter-spacing:.08em;opacity:.65;margin-bottom:6px}
+.xflight-route{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;font-size:18px;font-weight:600}
+.xflight-route strong{font-weight:700}
+.xflight-route em{font-style:normal;font-size:11px;font-weight:600;opacity:.65;margin-left:5px}
+.xarrow{opacity:.6}
+.xquote{margin:26px 0 0;border:2px solid var(--ink);border-radius:28px;background:var(--lime);color:#1b1a17;box-shadow:4px 4px 0 #1b1a1766;padding:24px 26px;max-width:760px;transform:rotate(-.6deg)}
+.xquote .xlbl{font:600 10.5px var(--sans);text-transform:uppercase;letter-spacing:.12em;opacity:.65}
+.xquote p{font-family:var(--serif);font-size:clamp(20px,2.3vw,28px);line-height:1.2;margin:10px 0 0}
+footer{margin-top:90px;text-align:center}
+footer .t{font-size:clamp(50px,13vw,190px);font-weight:800;letter-spacing:-.07em;line-height:.85}
+footer .t em{font-family:var(--serif);font-weight:400;color:var(--pap)}
+footer p{color:var(--mute);font-size:12px;letter-spacing:.12em;text-transform:uppercase;margin-top:16px}
+@media(max-width:820px){
+.hero,.mapbox,.bud,.xgrid{grid-template-columns:1fr}.art{width:min(86%,320px)}.badge{left:-14px;width:100px}
+.marq{margin:36px -20px 0}section{margin-top:60px}.stop{flex-basis:165px}.big{transform:none}.xquote{transform:none}
+}
+@media print{body{background:#fff}.marq,.badge,.sticker{display:none!important}.day,.xcard,.xquote{box-shadow:none}.mason{columns:2}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <nav class="top"><div class="logo">{{BRAND_LOGO}}</div></nav>
+
+ <header class="hero" id="home">
+  <div>
+   <span class="kicker">{{FUN_KICKER}}</span>
+   <h1>{{FUN_TITLE}}</h1>
+   {{FUN_LEAD}}
+   <div class="chips">
+    <div class="chip"><b>{{FUN_DATE_RANGE}}</b><small>Le date del viaggio</small></div>
+    <div class="chip"><b>{{FUN_DURATION}}</b><small>Tra cultura e natura</small></div>
+    <div class="chip"><b>{{FUN_COUNTRIES}}</b><small>Le tappe del viaggio</small></div>
    </div>
   </div>
   <div class="art">
@@ -1025,7 +1194,7 @@ export const RED = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Tucano Travel — Thailand & Cambodia</title>
+<title>{{BRAND_NAME}} — {{TITLE}}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Dela+Gothic+One&display=swap" rel="stylesheet">
 <style>
@@ -1130,7 +1299,6 @@ details li:before{content:"";position:absolute;left:0;top:14px;width:6px;height:
 .bud .sm{max-width:320px}
 .bl{display:grid;gap:10px}
 .bl div{background:#fbfaf6;border-radius:12px;padding:20px 18px;display:flex;justify-content:space-between;gap:12px;font-size:12px;align-items:baseline;box-shadow:0 1px 8px #0000000d}
-.bl div:first-child{border:1px solid var(--red);color:var(--red)}
 .bl b{font-size:12px;text-align:right}
 .note{font-size:10.5px;color:#555;margin:26px 0 0;max-width:600px;line-height:1.6;text-transform:none}
 /* footer */
@@ -1233,14 +1401,17 @@ details li:before{content:"";position:absolute;left:0;top:14px;width:6px;height:
     var shade=document.getElementById('hero-shade');
     if(!svg||!shade) return;
     var travel=252; // corsa in unità SVG (altezza apertura)
-    var open=1, startY=0, startOpen=1, dragging=false;
-    function apply(v, animate){
-      open=Math.max(0,Math.min(1,v));
+    var MAX_OPEN=0.89; // lascia sempre almeno il 10% dell'oscurante abbassato
+    var open=0, startY=0, startOpen=0, dragging=false;
+    function apply(v, animate, duration){
+      open=Math.max(0,Math.min(MAX_OPEN,v));
       var y = -(open * travel);
-      shade.style.transition = animate ? 'transform .28s ease' : 'none';
+      shade.style.transition = animate ? 'transform ' + (duration || 0.28) + 's ease' : 'none';
       shade.style.transform = 'translateY(' + y + 'px)';
     }
-    apply(1, false);
+    // All'apertura della pagina il finestrino parte chiuso e poi si apre da solo.
+    apply(0, false);
+    window.setTimeout(function(){ apply(MAX_OPEN, true, 1.1); }, 450);
     function getY(e){
       var pt = svg.createSVGPoint();
       pt.x = e.clientX; pt.y = e.clientY;
@@ -1263,7 +1434,7 @@ details li:before{content:"";position:absolute;left:0;top:14px;width:6px;height:
     function onUp(){
       if(!dragging) return;
       dragging=false; shade.classList.remove('dragging');
-      var target = open > 0.45 ? 1 : 0;
+      var target = open > 0.45 ? MAX_OPEN : 0;
       apply(target, true);
     }
     svg.addEventListener('pointerdown', onDown);
@@ -1313,6 +1484,11 @@ export const TEMPLATES = {
     name: "Fun",
     description: "Colorato e giocoso, con copertina ad arco, tappe illustrate e mappa.",
     html: FUN,
+  },
+  "fun-light": {
+    name: "Fun chiaro",
+    description: "Come Fun, ma con palette chiara e luminosa.",
+    html: FUN_LIGHT,
   },
   red: {
     name: "Red",
