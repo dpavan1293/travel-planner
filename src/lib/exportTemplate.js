@@ -96,9 +96,13 @@ function normalizeLocation(loc) {
   return { ...loc, lat, lon };
 }
 
-// Estrae le tappe principali dalle giornate, saltando partenze, ritorni e
-// località ripetute consecutive. Usato dai template luxury, fun e red.
+// Estrae le tappe principali dalle giornate, saltando partenze, ritorni,
+// località ripetute consecutive e giornate contrassegnate come Trasferimento.
+// Usato dai template luxury, fun e red.
 function routeStopsFromEntries(entries) {
+  const isTransferDay = (entry) =>
+    Array.isArray(entry?.categories) && entry.categories.includes("trasferimento");
+
   const stopName = (entry) => {
     const rawPlace = String(entry.place || "").trim();
     if (!rawPlace) return "";
@@ -111,6 +115,7 @@ function routeStopsFromEntries(entries) {
   // non ha un'immagine ma un giorno successivo con la stessa destinazione sì.
   const imageByStop = new Map();
   for (const [, entry] of entries) {
+    if (isTransferDay(entry)) continue;
     const stop = stopName(entry);
     const image = String(entry.image || "").trim();
     if (skipStop(stop) || !image) continue;
@@ -121,6 +126,7 @@ function routeStopsFromEntries(entries) {
   const stops = [];
   let last = "";
   for (const [iso, entry] of entries) {
+    if (isTransferDay(entry)) continue;
     const stop = stopName(entry);
     if (skipStop(stop) || stop === last) continue;
     const image = String(entry.image || "").trim() || imageByStop.get(stop.toLowerCase()) || "";
@@ -829,7 +835,7 @@ export function buildParts({
  </section>`
     : "";
 
-  const funDays = sortedDayEntries.map(([iso, entry]) => {
+  const funDays = sortedDayEntries.map(([iso, entry], i) => {
     const d = fromISO(iso);
     const place = String(entry.place || "").trim().replace(/\s*(?:->|→)\s*/g, " → ");
     const activities = (entry.activities || []).filter((a) => String(a || "").trim());
@@ -842,7 +848,8 @@ export function buildParts({
       ? cats[0]
       : "none";
     return `<article class="day ${dayClass}">
- <div class="dn"><b>${d.getDate()}</b><span>${funDayShort(d)}</span></div>
+ <span class="day-count" aria-label="Giorno ${i + 1} del viaggio">${i + 1}</span>
+ <div class="dn"><b>${d.getDate()}</b><span>${WEEKDAYS_LONG[d.getDay()]}</span></div>
  <h3>${escapeHtml(place || "Tappa")}</h3>
  ${activities.length ? `<ul>${activities.map((a) => `<li>${escapeHtml(a)}</li>`).join("")}</ul>` : `<p class="muted">Nessuna attività in programma</p>`}
  ${entry.accommodation ? `<p class="stay"><span>Alloggio</span>${escapeHtml(entry.accommodation)}</p>` : ""}

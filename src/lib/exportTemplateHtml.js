@@ -765,13 +765,15 @@ h2 em{font-family:var(--serif);font-weight:400;color:var(--pap);letter-spacing:-
 .stop.has-photo p{opacity:.9;text-shadow:0 1px 8px rgba(0,0,0,.35)}
 .stop.has-photo h3,.stop.has-photo .n{text-shadow:0 1px 10px rgba(0,0,0,.35)}
 /* days */
-.mason{columns:3 300px;column-gap:18px}
+.mason{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start}
+.mason .day{margin:0}
 .day{break-inside:avoid;margin:0 0 18px;border:2px solid var(--ink);border-radius:28px;padding:18px 22px 20px;color:#1b1a17;box-shadow:5px 5px 0 var(--ink);position:relative;transition:transform .2s}
 .day:hover{transform:rotate(-.8deg) translateY(-3px)}
 .day.cultura{background:var(--sun)}.day.natura{background:var(--lime)}.day.mare{background:var(--sea)}.day.citta{background:var(--pink)}.day.trasferimento{background:var(--lil)}.day.animali{background:var(--lime)}.day.avventura{background:var(--pink)}.day.none{background:var(--card);color:var(--ink)}
 .dn{display:flex;align-items:baseline;gap:10px;margin:0}
 .dn b{font-size:54px;line-height:.8;letter-spacing:-.07em;font-weight:800;-webkit-text-stroke:2px currentColor;color:transparent}
 .dn span{font:600 12px var(--sans);text-transform:uppercase;letter-spacing:.1em}
+.day-count{position:absolute;top:14px;right:16px;min-width:30px;height:30px;padding:0 6px;border-radius:999px;border:2px solid currentColor;display:inline-flex;align-items:center;justify-content:center;font:800 12px var(--sans);line-height:1;background:rgba(255,250,240,.35)}
 .day h3{font:400 30px/1 var(--serif);margin:8px 0 12px;letter-spacing:-.01em}
 .day ul{list-style:none;padding:0;margin:0;display:grid;gap:8px;font-size:13.5px;line-height:1.4}
 .day li{padding-left:20px;position:relative}.day li:before{content:"✦";position:absolute;left:0;top:0;font-size:12px}
@@ -826,11 +828,12 @@ footer{margin-top:90px;text-align:center}
 footer .t{font-size:clamp(50px,13vw,190px);font-weight:800;letter-spacing:-.07em;line-height:.85}
 footer .t em{font-family:var(--serif);font-weight:400;color:var(--pap)}
 footer p{color:var(--mute);font-size:12px;letter-spacing:.12em;text-transform:uppercase;margin-top:16px}
+@media(max-width:1100px){.mason{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:820px){
-.hero,.mapbox,.bud,.xgrid{grid-template-columns:1fr}.art{width:min(86%,320px)}.badge{left:-14px;width:100px}
+.hero,.mapbox,.bud,.xgrid,.mason{grid-template-columns:1fr}.art{width:min(86%,320px)}.badge{left:-14px;width:100px}
 .marq{margin:36px -20px 0}section{margin-top:60px}.stop{flex-basis:165px}.big{transform:none}.xquote{transform:none}
 }
-@media print{body{background:#fff}.marq,.badge,.sticker{display:none!important}.day,.xcard,.xquote{box-shadow:none}.mason{columns:2}}
+@media print{body{background:#fff}.marq,.badge,.sticker{display:none!important}.day,.xcard,.xquote{box-shadow:none}.mason{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -934,13 +937,15 @@ h2 em{font-family:var(--serif);font-weight:400;color:var(--pap);letter-spacing:-
 .stop.has-photo p{opacity:.9;text-shadow:0 1px 8px rgba(0,0,0,.35)}
 .stop.has-photo h3,.stop.has-photo .n{text-shadow:0 1px 10px rgba(0,0,0,.35)}
 /* days */
-.mason{columns:3 300px;column-gap:18px}
+.mason{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start}
+.mason .day{margin:0}
 .day{break-inside:avoid;margin:0 0 18px;border:2px solid var(--ink);border-radius:28px;padding:18px 22px 20px;color:#1b1a17;box-shadow:4px 4px 0 #1b1a1766;position:relative;transition:transform .2s}
 .day:hover{transform:rotate(-.8deg) translateY(-3px)}
 .day.cultura,.day.natura,.day.mare,.day.citta,.day.trasferimento,.day.animali,.day.avventura,.day.none{background:var(--card);color:var(--ink)}
 .dn{display:flex;align-items:baseline;gap:10px;margin:0}
 .dn b{font-size:54px;line-height:.8;letter-spacing:-.07em;font-weight:800;-webkit-text-stroke:2px currentColor;color:transparent}
 .dn span{font:600 12px var(--sans);text-transform:uppercase;letter-spacing:.1em}
+.day-count{position:absolute;top:14px;right:16px;min-width:30px;height:30px;padding:0 6px;border-radius:999px;border:2px solid currentColor;display:inline-flex;align-items:center;justify-content:center;font:800 12px var(--sans);line-height:1;background:rgba(255,250,240,.35)}
 .day h3{font:400 30px/1 var(--serif);margin:8px 0 12px;letter-spacing:-.01em}
 .day ul{list-style:none;padding:0;margin:0;display:grid;gap:8px;font-size:13.5px;line-height:1.4}
 .day li{padding-left:20px;position:relative}.day li:before{content:"✦";position:absolute;left:0;top:0;font-size:12px}
@@ -995,11 +1000,12 @@ footer{margin-top:90px;text-align:center}
 footer .t{font-size:clamp(50px,13vw,190px);font-weight:800;letter-spacing:-.07em;line-height:.85}
 footer .t em{font-family:var(--serif);font-weight:400;color:var(--pap)}
 footer p{color:var(--mute);font-size:12px;letter-spacing:.12em;text-transform:uppercase;margin-top:16px}
+@media(max-width:1100px){.mason{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:820px){
-.hero,.mapbox,.bud,.xgrid{grid-template-columns:1fr}.art{width:min(86%,320px)}.badge{left:-14px;width:100px}
+.hero,.mapbox,.bud,.xgrid,.mason{grid-template-columns:1fr}.art{width:min(86%,320px)}.badge{left:-14px;width:100px}
 .marq{margin:36px -20px 0}section{margin-top:60px}.stop{flex-basis:165px}.big{transform:none}.xquote{transform:none}
 }
-@media print{body{background:#fff}.marq,.badge,.sticker{display:none!important}.day,.xcard,.xquote{box-shadow:none}.mason{columns:2}}
+@media print{body{background:#fff}.marq,.badge,.sticker{display:none!important}.day,.xcard,.xquote{box-shadow:none}.mason{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>

@@ -77,6 +77,16 @@ const DUMMY_DATA = {
       categories: ["mare", "cultura"],
       image: "",
     },
+    "2026-08-23": {
+      place: "Cebu",
+      activities: [
+        "Arrivo a Cebu",
+        "Transito e sistemazione",
+      ],
+      accommodation: "Hotel a Cebu",
+      categories: ["trasferimento"],
+      image: "",
+    },
   },
   extras: [
     {
