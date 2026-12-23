@@ -315,6 +315,10 @@ const CATEGORY_ICON_SVGS = {
   avventura: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15 9l-2 6-6 2 2-6z"/></svg>',
 };
 
+// Frecce di navigazione del template Red: stesso tracciato, speculari.
+const RED_ARROW_RIGHT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg>';
+const RED_ARROW_LEFT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4M10 6l-6 6 6 6"/></svg>';
+
 // Genera le parti dinamiche del documento. Il guscio HTML/CSS resta in
 // src/lib/exportTemplateHtml.js: le parti restituite vengono sostituite ai
 // segnaposto {{...}} dal renderExportTemplate.
@@ -973,7 +977,7 @@ export function buildParts({
   }).join("");
   const redRouteCardsSection = funStops.length ? `
 <section class="panel" id="tappe">
- <div class="cur"><h2>LE TAPPE<br>DEL VIAGGIO</h2><div><div class="red-scroll-btns"><button class="ar" id="nx-prev" aria-label="Indietro">←</button><button class="ar" id="nx" aria-label="Avanti">→</button></div></div></div>
+ <div class="cur"><h2>LE TAPPE<br>DEL VIAGGIO</h2><div><div class="red-scroll-btns"><button class="ar" id="nx-prev" aria-label="Indietro">${RED_ARROW_LEFT}</button><button class="ar" id="nx" aria-label="Avanti">${RED_ARROW_RIGHT}</button></div></div></div>
  <div class="rail" id="rail">${redCards}</div>
 </section>` : "";
 
@@ -1060,7 +1064,7 @@ export function buildParts({
     ? `<div class="seg" id="big-seg">${galleryImages.map((_, i) => `<i class="${i === 0 ? "on" : ""}" data-idx="${i}"></i>`).join("")}</div>`
     : (galleryImages.length === 1 ? `<div class="seg" id="big-seg"><i class="on" data-idx="0"></i></div>` : "");
   const redGalleryNav = galleryImages.length > 1
-    ? `<button class="big-nav prev" id="big-prev" aria-label="Foto precedente">←</button><button class="big-nav next" id="big-next" aria-label="Foto successiva">→</button>`
+    ? `<button class="big-nav prev" id="big-prev" aria-label="Foto precedente">${RED_ARROW_LEFT}</button><button class="big-nav next" id="big-next" aria-label="Foto successiva">${RED_ARROW_RIGHT}</button>`
     : "";
   const redDayRange = sortedDayEntries.length ? (() => {
     const fd = fromISO(sortedDayEntries[0][0]); const ld = fromISO(sortedDayEntries[sortedDayEntries.length - 1][0]);

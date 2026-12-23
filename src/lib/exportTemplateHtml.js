@@ -1245,6 +1245,7 @@ a{color:inherit;text-decoration:none}
 .cur .sm{max-width:300px;margin:0 0 18px}
 .see{display:inline-flex;align-items:center;gap:22px;border:1px solid var(--red);border-radius:99px;padding:6px 6px 6px 22px;font-size:11px}
 .ar{width:36px;height:36px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;flex:none;font:700 15px Arial,sans-serif;border:0;cursor:pointer}
+.ar svg{width:16px;height:16px;display:block}
 .red-scroll-btns{display:flex;gap:8px;margin-top:10px}
 .rail{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:clamp(30px,5vw,60px);padding-bottom:6px;scrollbar-width:none}
 .rail::-webkit-scrollbar{display:none}
@@ -1297,6 +1298,7 @@ details li:before{content:"";position:absolute;left:0;top:14px;width:6px;height:
 .seg i{width:22px;height:3px;background:#fff9;border-radius:2px;cursor:pointer}
 .seg i.on{background:var(--red);width:30px}
 .big-nav{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;border:0;background:rgba(247,245,238,.92);color:var(--red);font:700 16px Arial,sans-serif;cursor:pointer;z-index:3;display:grid;place-items:center;box-shadow:0 2px 10px #0002}
+.big-nav svg{width:18px;height:18px;display:block}
 .big-nav.prev{left:14px}.big-nav.next{right:14px}
 .big-nav:hover{background:#fff}
 /* budget */
