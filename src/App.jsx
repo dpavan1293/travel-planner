@@ -992,6 +992,17 @@ const SHARED_STYLES = `
     .launcher-sub { margin-bottom: 18px; }
     .launcher-hero { gap: 16px; }
     .launcher-toucan { width: 30%; }
+
+    /* Su iPhone Safari il focus su un campo con font-size < 16px zooma automaticamente
+       la pagina: -webkit-touch-callout è supportato solo da WebKit iOS, quindi la regola
+       vale solo su iPhone (e schermi sotto i 600px), senza alterare gli altri dispositivi. */
+    @supports (-webkit-touch-callout: none) {
+      input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="button"]):not([type="submit"]):not([type="image"]),
+      select,
+      textarea {
+        font-size: 16px !important;
+      }
+    }
   }
 
   @media (max-width: 390px) {
