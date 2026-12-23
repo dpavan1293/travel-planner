@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import storage from "./storage";
-import { Plus, X, Globe, Pencil, Trash2, ArrowLeftRight, Search, RefreshCw, ImageIcon } from "lucide-react";
+import { Plus, X, Globe, Pencil, Trash2, ArrowLeftRight, Search, RefreshCw, ImageIcon, Settings2 } from "lucide-react";
 import { AirplaneLoader, UnsplashPicker } from "./App";
 const CONTINENTS = ["Europa", "Asia", "Africa", "Americhe", "Oceania"];
 
@@ -240,7 +240,7 @@ function AdminImportModal({ onClose, onSave, editItem }) {
   );
 }
 
-export default function AdminHome({ user, onSwitchToClient, onEditPlanner }) {
+export default function AdminHome({ user, onSwitchToClient, onEditPlanner, onOpenTemplateSettings }) {
   const [itineraries, setItineraries] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -315,6 +315,12 @@ export default function AdminHome({ user, onSwitchToClient, onEditPlanner }) {
       <button className="admin-import-btn" onClick={onSwitchToClient} style={{ marginBottom: 12 }}>
         <ArrowLeftRight size={18} /> Passa alla modalità utente
       </button>
+
+      {onOpenTemplateSettings && (
+        <button className="admin-import-btn" onClick={onOpenTemplateSettings} style={{ marginBottom: 12 }}>
+          <Settings2 size={18} /> Impostazioni template export
+        </button>
+      )}
 
       <button className="admin-import-btn" onClick={handleNew}>
         <Plus size={18} /> Importa itinerario pubblico

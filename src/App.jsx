@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import storage, { authHeaders, onStorageError } from "./storage";
 import netlifyIdentity from "netlify-identity-widget";
 import toucanImage from "./assets/toucan.png";
-import { Plane, Luggage, FileText, Moon, Plus, X, Check, ChevronLeft, ChevronRight, ChevronUp, ChevronDown, Trash2, GripVertical, CalendarRange, Printer, ArrowLeft, MapPin, ShieldCheck, Syringe, StickyNote, Receipt, ArrowRight, Archive, ArchiveRestore, MoreVertical, LogOut, Image as ImageIcon, Search, ArrowLeftRight, Copy, Share2, Send, Map as MapIcon, Sparkles, Globe, Clock, Mountain, Wallet, Sun, Navigation, RotateCcw } from "lucide-react";
+import { Plane, Luggage, FileText, Moon, Plus, X, Check, ChevronLeft, ChevronRight, ChevronUp, ChevronDown, Trash2, GripVertical, CalendarRange, Printer, ArrowLeft, MapPin, ShieldCheck, Syringe, StickyNote, Receipt, ArrowRight, Archive, ArchiveRestore, MoreVertical, LogOut, Image as ImageIcon, Search, ArrowLeftRight, Copy, Share2, Send, Map as MapIcon, Sparkles, Globe, Clock, Mountain, Wallet, Sun, Navigation, RotateCcw, Settings2 } from "lucide-react";
 const itineraryModules = import.meta.glob("./data/itineraries/*.json", { eager: true });
 const PUBLIC_ITINERARIES = {
   itineraries: Object.values(itineraryModules).map((m) => m.default),
@@ -1263,6 +1263,31 @@ export default function TravelPlanner({ user, onLogout, pendingShareToken }) {
     localStorage.setItem("tp-brand-name", value);
   };
 
+  const ALL_TEMPLATE_KEYS = Object.keys(TEMPLATES);
+  const [enabledTemplates, setEnabledTemplates] = useState(() => {
+    try {
+      const raw = localStorage.getItem("tp-enabled-templates");
+      if (!raw) return ALL_TEMPLATE_KEYS;
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) return ALL_TEMPLATE_KEYS;
+      const valid = parsed.filter((k) => ALL_TEMPLATE_KEYS.includes(k));
+      return valid.length ? valid : ALL_TEMPLATE_KEYS;
+    } catch {
+      return ALL_TEMPLATE_KEYS;
+    }
+  });
+  const [showTemplateSettings, setShowTemplateSettings] = useState(false);
+  const toggleTemplateEnabled = (key) => {
+    setEnabledTemplates((prev) => {
+      const isEnabled = prev.includes(key);
+      let next = isEnabled ? prev.filter((k) => k !== key) : [...prev, key];
+      next = ALL_TEMPLATE_KEYS.filter((k) => next.includes(k));
+      if (!next.length) return prev; // almeno un template deve restare attivo
+      localStorage.setItem("tp-enabled-templates", JSON.stringify(next));
+      return next;
+    });
+  };
+
   const switchToAdmin = () => {
     window.history.pushState({}, "", "/admin");
     setAdminMode(true);
@@ -1496,10 +1521,10 @@ export default function TravelPlanner({ user, onLogout, pendingShareToken }) {
               </div>
             )}
             {view === "launcher" && isAdmin && adminMode && (
-              <AdminHome user={user} onSwitchToClient={switchToClient} onEditPlanner={editPublicItinerary} />
+              <AdminHome user={user} onSwitchToClient={switchToClient} onEditPlanner={editPublicItinerary} onOpenTemplateSettings={() => setShowTemplateSettings(true)} />
             )}
             {view === "launcher" && isAdmin && !adminMode && (
-              <TripLauncher trips={trips} onCreate={createTrip} onOpen={openTrip} onDelete={deleteTrip} onDuplicate={duplicateTrip} onArchive={setArchived} onImport={importTrips} user={user} onLogout={onLogout} onNavigateToPlanner={(id) => { setCurrentTripId(id); setView("planner"); }} onSwitchToAdmin={switchToAdmin} hideAi={hideAi} onToggleHideAi={toggleHideAi} brandName={brandName} onChangeBrandName={changeBrandName} />
+              <TripLauncher trips={trips} onCreate={createTrip} onOpen={openTrip} onDelete={deleteTrip} onDuplicate={duplicateTrip} onArchive={setArchived} onImport={importTrips} user={user} onLogout={onLogout} onNavigateToPlanner={(id) => { setCurrentTripId(id); setView("planner"); }} onSwitchToAdmin={switchToAdmin} hideAi={hideAi} onToggleHideAi={toggleHideAi} brandName={brandName} onChangeBrandName={changeBrandName} onOpenTemplateSettings={() => setShowTemplateSettings(true)} />
             )}
             {view === "launcher" && !isAdmin && (
               <TripLauncher trips={trips} onCreate={createTrip} onOpen={openTrip} onDelete={deleteTrip} onDuplicate={duplicateTrip} onArchive={setArchived} onImport={importTrips} user={user} onLogout={onLogout} onNavigateToPlanner={(id) => { setCurrentTripId(id); setView("planner"); }} hideAi={hideAi} onToggleHideAi={toggleHideAi} brandName={brandName} onChangeBrandName={changeBrandName} />
@@ -1513,6 +1538,7 @@ export default function TravelPlanner({ user, onLogout, pendingShareToken }) {
             onBack={() => { setEditingPublicTrip(null); setView("launcher"); }}
             onTitleChange={() => {}}
             onCoverChange={() => {}}
+            enabledTemplates={enabledTemplates}
           />
         )}
         {view === "planner" && currentTripId && !editingPublicTrip && (
@@ -1524,8 +1550,44 @@ export default function TravelPlanner({ user, onLogout, pendingShareToken }) {
             onCoverChange={(url) => setTripCover(currentTripId, url)}
             hideAi={hideAi}
             brandName={brandName}
+            enabledTemplates={enabledTemplates}
           />
         )}
+            {showTemplateSettings && createPortal(
+              <div className="modal-overlay" onClick={() => setShowTemplateSettings(false)}>
+                <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+                  <div className="modal-head">
+                    <p className="modal-title">Template export</p>
+                    <button className="icon-btn" onClick={() => setShowTemplateSettings(false)} aria-label="Chiudi"><X size={18} /></button>
+                  </div>
+                  <div className="modal-body">
+                    <p className="field-label" style={{ margin: "0 0 10px" }}>Scegli quali template rendere disponibili nell’export</p>
+                    <div className="template-grid">
+                      {Object.entries(TEMPLATES).map(([key, tpl]) => {
+                        const enabled = enabledTemplates.includes(key);
+                        return (
+                          <button
+                            key={key}
+                            type="button"
+                            className={`template-option${enabled ? " selected" : ""}`}
+                            aria-pressed={enabled}
+                            onClick={() => toggleTemplateEnabled(key)}
+                          >
+                            <span className="template-option-name">{tpl.name}</span>
+                            {tpl.description && <span className="template-option-desc">{tpl.description}</span>}
+                            {enabled && <Check size={15} className="template-option-check" />}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                  <div className="template-modal-actions">
+                    <button className="export-btn" onClick={() => setShowTemplateSettings(false)}>Fatto</button>
+                  </div>
+                </div>
+              </div>,
+              document.body
+            )}
           </>
         )}
       </div>
@@ -1533,7 +1595,7 @@ export default function TravelPlanner({ user, onLogout, pendingShareToken }) {
   );
 }
 
-function TripLauncher({ trips, onCreate, onOpen, onDelete, onDuplicate, onArchive, onImport, user, onLogout, onNavigateToPlanner, onSwitchToAdmin, hideAi, onToggleHideAi, brandName, onChangeBrandName }) {
+function TripLauncher({ trips, onCreate, onOpen, onDelete, onDuplicate, onArchive, onImport, user, onLogout, onNavigateToPlanner, onSwitchToAdmin, hideAi, onToggleHideAi, brandName, onChangeBrandName, onOpenTemplateSettings }) {
   const [showForm, setShowForm] = useState(trips.length === 0 && localStorage.getItem("tp-hide-ai") === "1");
   const [name, setName] = useState("");
   const inputRef = useRef(null);
@@ -1842,6 +1904,9 @@ function TripLauncher({ trips, onCreate, onOpen, onDelete, onDuplicate, onArchiv
                 )}
                 {onChangeBrandName && (
                   <button onClick={() => { onChangeBrandName(); setShowAccountMenu(false); }}><FileText size={14} /> Nome brand template</button>
+                )}
+                {onOpenTemplateSettings && (
+                  <button onClick={() => { onOpenTemplateSettings(); setShowAccountMenu(false); }}><Settings2 size={14} /> Template export</button>
                 )}
                 <button onClick={onLogout}><LogOut size={14} /> Esci</button>
               </div>
@@ -2332,7 +2397,7 @@ function TripLauncher({ trips, onCreate, onOpen, onDelete, onDuplicate, onArchiv
   );
 }
 
-function PlannerView({ tripId, onBack, onTitleChange, onCoverChange, publicTripId, publicTripData, isPublicAdmin, hideAi, brandName }) {
+function PlannerView({ tripId, onBack, onTitleChange, onCoverChange, publicTripId, publicTripData, isPublicAdmin, hideAi, brandName, enabledTemplates }) {
   const [tripTitle, setTripTitle] = useState("");
   const [days, setDays] = useState({});
   const [extras, setExtras] = useState([]);
@@ -2377,7 +2442,15 @@ function PlannerView({ tripId, onBack, onTitleChange, onCoverChange, publicTripI
   const [shiftNewStart, setShiftNewStart] = useState("");
   const [loaded, setLoaded] = useState(false);
   const [showTemplatePicker, setShowTemplatePicker] = useState(false);
+  const availableTemplateEntries = Object.entries(TEMPLATES).filter(([key]) => !Array.isArray(enabledTemplates) || enabledTemplates.includes(key));
   const [selectedTemplate, setSelectedTemplate] = useState("classic");
+
+  useEffect(() => {
+    if (!availableTemplateEntries.length) return;
+    if (!availableTemplateEntries.some(([key]) => key === selectedTemplate)) {
+      setSelectedTemplate(availableTemplateEntries[0][0]);
+    }
+  }, [enabledTemplates, selectedTemplate]);
 
   const allCategories = CATEGORIES;
 
@@ -2936,7 +3009,7 @@ function PlannerView({ tripId, onBack, onTitleChange, onCoverChange, publicTripI
               <div className="modal-body">
                 <p className="field-label" style={{ margin: "0 0 10px" }}>Scegli il modello per l'export</p>
                 <div className="template-grid">
-                  {Object.entries(TEMPLATES).map(([key, tpl]) => {
+                  {availableTemplateEntries.map(([key, tpl]) => {
                     const selected = selectedTemplate === key;
                     return (
                       <button

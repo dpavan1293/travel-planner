@@ -1120,6 +1120,144 @@ export function buildParts({
 </section>`
     : "";
 
+
+  // --- Indaco-specific parts ---
+  const indacoTitleRaw = String(tripTitle || "Il mio viaggio").trim() || "Il mio viaggio";
+  const indacoAmp = indacoTitleRaw.match(/^(.+?)\s*&\s*(.+)$/);
+  const indacoDash = indacoTitleRaw.match(/^(.+?)\s+[–—]\s+(.+)$/);
+  const indacoHeroTitle = indacoAmp
+    ? `${escapeHtml(indacoAmp[1])}<br><i>&amp;</i>${escapeHtml(indacoAmp[2])}`
+    : indacoDash
+      ? `${escapeHtml(indacoDash[1])}<br><i>${escapeHtml(indacoDash[2])}</i>`
+      : escapeHtml(indacoTitleRaw);
+
+  const indacoFooterTitle = indacoAmp
+    ? `${escapeHtml(indacoAmp[1])}<br><i>&amp;</i> ${escapeHtml(indacoAmp[2])}`
+    : indacoDash
+      ? `${escapeHtml(indacoDash[1])}<br><i>${escapeHtml(indacoDash[2])}</i>`
+      : `<i>${escapeHtml(indacoTitleRaw)}</i>`;
+
+  const indacoCover = String(coverImageUrl || "").trim();
+  const indacoDayImages = sortedDayEntries.map(([, entry]) => String(entry.image || "").trim()).filter(Boolean);
+  const indacoCollageImages = [indacoDayImages[0] || "", indacoCover || indacoDayImages[1] || "", indacoDayImages[2] || indacoDayImages[1] || ""];
+  const indacoPhotoIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M3 17l5-5 4 4 3-3 6 6"/></svg>';
+  const indacoCollage = [
+    { cls: "circ", label: "Dettaglio", src: indacoCollageImages[0] },
+    { cls: "arch", label: "Copertina", src: indacoCollageImages[1] },
+    { cls: "pill", label: "Dettaglio", src: indacoCollageImages[2] },
+  ].map((s) => `<div class="ph-slot ${s.cls}">${s.src ? `<img src="${escapeHtml(s.src)}" alt="${escapeHtml(s.label)}">` : `${indacoPhotoIcon}<span>${escapeHtml(s.label)}</span>`}</div>`).join("");
+
+  const indacoIntro = description
+    ? `<p class="intro">${escapeHtml(description)}</p>`
+    : `<p class="intro">Un itinerario pensato per vivere ogni tappa con il giusto ritmo.</p>`;
+
+  const indacoFactsParts = [];
+  if (firstDay && lastDay) {
+    const fmt = (d) => `${d.getDate()} ${MONTHS[d.getMonth()].slice(0, 3).toLowerCase()}`;
+    indacoFactsParts.push(`${fmt(firstDay)} — ${fmt(lastDay)}`);
+  }
+  if (nDays) indacoFactsParts.push(`${nDays} ${nDays === 1 ? "giorno" : "giorni"}`);
+  if (country) {
+    const cc = country.split(/[,/&]+/).map((x) => x.trim()).filter(Boolean).length || 1;
+    indacoFactsParts.push(`${cc} ${cc === 1 ? "paese" : "paesi"}`);
+  }
+  const indacoFacts = (indacoFactsParts.length ? indacoFactsParts : ["Itinerario"]).map((t) => `<span>${escapeHtml(t)}</span>`).join("");
+
+  const indacoCards = funStops.map((s) => {
+    const d = fromISO(s.date);
+    const dateLabel = `${d.getDate()} ${MONTHS[d.getMonth()].slice(0, 3).toLowerCase()}`;
+    const photo = s.image
+      ? `<div class="slot"><img src="${escapeHtml(s.image)}" alt="${escapeHtml(s.name)}"></div>`
+      : `<div class="slot">${indacoPhotoIcon}<span>Inserisci qui<br>la tua foto<br>${escapeHtml(s.name)}</span></div>`;
+    return `<article class="it"><div class="ph">${photo}</div><span class="mono">${escapeHtml(dateLabel)}</span><h3>${escapeHtml(s.name)}</h3><p>${escapeHtml(country || "Tappa del viaggio")}</p></article>`;
+  }).join("");
+  const indacoRouteSection = funStops.length ? `
+<section class="band" id="tappe">
+ <div class="head"><h2>Le tappe<br><i>del viaggio</i></h2><p>Un viaggio, ${funStops.length === 1 ? "una sola tappa" : `${funStops.length} tappe`}. Da vivere senza fretta.</p></div>
+ <div class="rail" id="rail">${indacoCards}</div>
+ <div class="nav"><span class="bars"><i></i><i></i><i></i><i></i></span><div class="red-scroll-btns" style="display:flex;gap:8px"><button class="ar" id="nx-prev" aria-label="Indietro">${RED_ARROW_LEFT}</button><button class="ar" id="nx" aria-label="Avanti">${RED_ARROW_RIGHT}</button></div></div>
+</section>` : "";
+
+  const indacoDays = sortedDayEntries.map(([iso, entry], idx) => {
+    const d = fromISO(iso);
+    const place = String(entry.place || "").trim().replace(/\s*(?:->|→)\s*/g, " → ");
+    const activities = (entry.activities || []).filter((a) => String(a || "").trim());
+    const cats = (entry.categories || []).filter(Boolean);
+    const dayLabel = `${d.getDate()} ${MONTHS[d.getMonth()].slice(0, 3).toLowerCase()}`;
+    return `<details${idx === 0 ? " open" : ""}><summary><span class="d">${escapeHtml(dayLabel)}</span><b>${escapeHtml(place || "Tappa")}</b></summary>${activities.length ? `<ul>${activities.map((a) => `<li>${escapeHtml(a)}</li>`).join("")}</ul>` : ""}${cats.length ? `<div class="cat">${cats.map((c) => escapeHtml(c)).join(" · ")}</div>` : ""}</details>`;
+  }).join("") || `<p class="muted">Nessuna giornata pianificata.</p>`;
+
+  const indacoDaysIntro = (firstDay && lastDay)
+    ? `Le tappe e le attività dell'itinerario ${brandEsc}, dal ${firstDay.getDate()} ${MONTHS[firstDay.getMonth()].toLowerCase()} al ${lastDay.getDate()} ${MONTHS[lastDay.getMonth()].toLowerCase()}.`
+    : `Le tappe e le attività dell'itinerario ${brandEsc}.`;
+
+  const indacoBigImageSrc = indacoCover || indacoDayImages[0] || "";
+  const indacoBigImage = indacoBigImageSrc
+    ? `<div class="slot"><img src="${escapeHtml(indacoBigImageSrc)}" alt="${escapeHtml(tripTitle || "Copertina")}"></div>`
+    : `<div class="slot">${indacoPhotoIcon}<span>Inserisci qui<br>la tua foto</span></div>`;
+
+  const indacoRouteItems = funStops.map((s, i) => `<li><i>${pad(i + 1)}</i>${escapeHtml(s.name)}<span>${escapeHtml(country || "")}</span></li>`).join("");
+  const indacoMapSvg = funMapLocations.length ? (() => {
+    const points = routePointsFromList(funMapLocations.map(normalizeLocation).filter(Boolean));
+    if (!points.markers.length) return "";
+    return buildTravelMapSvg(points, {
+      size: 420,
+      title: "",
+      seaFill: "#f4a261",
+      landFill: "#fffaf3",
+      coastStroke: "rgba(27,42,82,.45)",
+      lakeFill: "#f7c796",
+      lakeLabelFill: "#1b2a52",
+      borderStroke: "rgba(27,42,82,.18)",
+      borderDisputedStroke: "rgba(27,42,82,.14)",
+      cityDotFill: "#1b2a52",
+      cityLabelFill: "#1b2a52",
+      routeStroke: "#1b2a52",
+      routeCasing: "rgba(255,250,243,.95)",
+      routeWidth: 2.5,
+      routeDash: "3 6",
+      markerRing: "#1b2a52",
+      markerBgs: ["#1b2a52", "#1b2a52", "#1b2a52", "#1b2a52", "#1b2a52"],
+      markerText: "#fffaf3",
+      markerRadius: 13,
+      markerStrokeWidth: 2,
+      markerTextSize: 11,
+      markerTextWeight: 700,
+      labelFill: "#1b2a52",
+      labelSize: 14,
+      labelWeight: 600,
+      labelFont: "'Fraunces',Georgia,serif",
+      labelTransform: "none",
+      labelLetterSpacing: ".01em",
+      labelStroke: "#f4a261",
+      labelStrokeWidth: 4,
+    });
+  })() : "";
+  const indacoRouteSummary = nDays ? `${nDays} ${nDays === 1 ? "giorno" : "giorni"}, un solo viaggio` : "Un solo viaggio";
+  const indacoRottaSection = (funStops.length || indacoMapSvg) ? `
+<section class="band rotta" id="rotta">
+ <div><h2>La <i>rotta</i></h2><div class="mono" style="margin-top:16px">${escapeHtml(indacoRouteSummary)}</div>
+  ${indacoRouteItems ? `<div class="dl"><span class="mono">Destinazioni</span><ol>${indacoRouteItems}</ol></div>` : ""}</div>
+ <div class="stack">
+  ${indacoMapSvg ? `<div class="mapcard"><h3><span class="ar" style="width:34px;height:34px;font-size:13px">→</span>Segui la rotta</h3><p>${escapeHtml(description || "Le tappe principali del percorso, in ordine di viaggio.")}</p><div id="map">${indacoMapSvg}</div></div>` : ""}
+ </div>
+</section>` : "";
+
+  const indacoCostRows = costRowsFromExtras(extras);
+  const indacoBudgetSection = indacoCostRows.length ? (() => {
+    const total = indacoCostRows.reduce((sum, l) => sum + euroNumber(l.value), 0);
+    const totalText = total > 0 ? `<small>€</small>${euroFormat(total)}` : "—";
+    const budgetRows = indacoCostRows
+      .map((l) => `<div><span>${escapeHtml(l.desc)}</span><b>${escapeHtml(l.value)}</b></div>`)
+      .join("") + (total > 0 ? `<div><span>Stima complessiva</span><b>€ ${euroFormat(total)}</b></div>` : "");
+    return `
+<section class="band budget" id="budget">
+ <div class="bud">
+  <div><h2>Il <i>budget</i></h2><div class="fig">${totalText}</div></div>
+  <div class="bl">${budgetRows}</div>
+ </div>
+</section>`;
+  })() : "";
   return {
     title: tripTitle || "Il mio viaggio",
     coverStyle,
@@ -1185,6 +1323,18 @@ export function buildParts({
     redBudgetSection,
     redExtrasSection,
     redFooterTitle,
+    // Indaco-specific
+    indacoHeroTitle,
+    indacoCollage,
+    indacoIntro,
+    indacoFacts,
+    indacoRouteSection,
+    indacoDaysIntro,
+    indacoDays,
+    indacoBigImage,
+    indacoRottaSection,
+    indacoBudgetSection,
+    indacoFooterTitle,
     // Brand
     brandName: brandEsc,
     brandLogo,
@@ -1267,5 +1417,17 @@ export function renderExportTemplate(template, parts) {
   if (parts.redBudgetSection !== undefined) html = insert(html, "{{RED_BUDGET_SECTION}}", parts.redBudgetSection);
   if (parts.redExtrasSection !== undefined) html = insert(html, "{{RED_EXTRAS_SECTION}}", parts.redExtrasSection);
   if (parts.redFooterTitle !== undefined) html = insert(html, "{{RED_FOOTER_TITLE}}", parts.redFooterTitle);
+  // Indaco-specific tokens
+  if (parts.indacoHeroTitle !== undefined) html = insert(html, "{{INDACO_HERO_TITLE}}", parts.indacoHeroTitle);
+  if (parts.indacoCollage !== undefined) html = insert(html, "{{INDACO_COLLAGE}}", parts.indacoCollage);
+  if (parts.indacoIntro !== undefined) html = insert(html, "{{INDACO_INTRO}}", parts.indacoIntro);
+  if (parts.indacoFacts !== undefined) html = insert(html, "{{INDACO_FACTS}}", parts.indacoFacts);
+  if (parts.indacoRouteSection !== undefined) html = insert(html, "{{INDACO_ROUTE_SECTION}}", parts.indacoRouteSection);
+  if (parts.indacoDaysIntro !== undefined) html = insert(html, "{{INDACO_DAYS_INTRO}}", parts.indacoDaysIntro);
+  if (parts.indacoDays !== undefined) html = insert(html, "{{INDACO_DAYS}}", parts.indacoDays);
+  if (parts.indacoBigImage !== undefined) html = insert(html, "{{INDACO_BIG_IMAGE}}", parts.indacoBigImage);
+  if (parts.indacoRottaSection !== undefined) html = insert(html, "{{INDACO_ROTTA_SECTION}}", parts.indacoRottaSection);
+  if (parts.indacoBudgetSection !== undefined) html = insert(html, "{{INDACO_BUDGET_SECTION}}", parts.indacoBudgetSection);
+  if (parts.indacoFooterTitle !== undefined) html = insert(html, "{{INDACO_FOOTER_TITLE}}", parts.indacoFooterTitle);
   return html;
 }
