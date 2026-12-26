@@ -52,7 +52,8 @@ h2{font-size:clamp(34px,5.4vw,64px)}h2 i,h1 i{font-style:italic;font-weight:300;
 .it .mono{display:block;margin:16px 0 6px;color:var(--gold)}
 .it h3{font-size:24px}.it p{margin:8px 0 0;font-size:13.5px;color:var(--mute);line-height:1.5}
 .nav{display:flex;align-items:center;justify-content:space-between;margin-top:22px}
-.bars i{display:inline-block;width:34px;height:3px;border-radius:2px;background:var(--line);margin-right:5px}.bars i:first-child{background:var(--green);width:44px}
+.bars{display:flex;align-items:center;gap:5px;max-width:calc(100% - 70px);overflow-x:auto;scrollbar-width:none;padding:4px 0}.bars::-webkit-scrollbar{display:none}
+.bars i{flex:none;display:inline-block;width:26px;height:3px;border-radius:2px;background:var(--line);cursor:pointer;transition:.2s}.bars i.on{background:var(--green);width:40px}
 .ar{width:46px;height:46px;border-radius:50%;background:var(--green);color:var(--cream);border:0;font:500 17px var(--sans);display:grid;place-items:center;cursor:pointer;flex:none;transition:.2s}
 .ar:hover{background:var(--sun);color:var(--green)}
 /* rotta */
@@ -67,8 +68,7 @@ h2{font-size:clamp(34px,5.4vw,64px)}h2 i,h1 i{font-style:italic;font-weight:300;
 .stack{display:grid;gap:12px;align-content:start}
 .mapcard{background:var(--sun);color:var(--green);border-radius:28px;padding:22px 22px 8px}
 .mapcard h3{font-size:24px;display:flex;align-items:center;gap:12px}.mapcard h3 .ar{background:var(--green);width:34px;height:34px;font-size:13px}
-.mapcard p{margin:8px 0 0;font-size:13px;max-width:330px}
-.mapcard svg{display:block;width:100%}
+.mapcard svg{display:block;width:100%;margin-top:32px}
 .row{display:flex;align-items:center;gap:14px;background:#ffffff12;border:1px solid #ffffff22;border-radius:20px;padding:18px 20px;font:350 21px var(--serif)}
 .row .ar{background:var(--sage);color:var(--green);width:34px;height:34px;font-size:13px}
 /* giorni */
@@ -88,21 +88,57 @@ details li:first-child{border-top:0}
 details li:before{content:"";position:absolute;left:0;top:18px;width:7px;height:7px;border-radius:50%;background:var(--sun)}
 .cat{padding:4px 22px 18px 90px;font:400 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
 .big{position:sticky;top:24px;height:min(680px,calc(100vh - 48px));border-radius:28px;overflow:hidden;--c1:#f9d5b4;--c2:#f4c9a2}
+.big-track{display:flex;width:100%;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.big-track::-webkit-scrollbar{display:none}
+.big-slide.slot{position:relative;inset:auto;flex:0 0 100%;width:100%;height:100%;scroll-snap-align:start}
+.big:after{content:"";position:absolute;inset:auto 0 0;height:90px;background:linear-gradient(#0000,#161a2b55);pointer-events:none;z-index:1}
+.big-seg{position:absolute;left:20px;right:20px;bottom:18px;display:flex;gap:5px;z-index:3;overflow-x:auto;scrollbar-width:none}
+.big-seg::-webkit-scrollbar{display:none}
+.big-seg i{flex:none;width:20px;height:3px;border-radius:2px;background:#fff9;cursor:pointer;transition:.2s}
+.big-seg i.on{background:var(--sun);width:34px}
+.big-nav{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;border:0;background:rgba(252,248,242,.92);color:var(--green);font:500 17px var(--sans);display:grid;place-items:center;cursor:pointer;z-index:3;box-shadow:0 2px 10px #161a2b22;transition:.2s}
+.big-nav:hover{background:var(--sun)}
+.big-nav svg{width:18px;height:18px;display:block}
+.big-nav.prev{left:14px}.big-nav.next{right:14px}
 /* budget */
 .budget{background:var(--sand)}
 .bud{display:grid;grid-template-columns:1fr 1fr;gap:clamp(26px,5vw,64px);align-items:center}
-.fig{font:300 clamp(60px,10vw,128px)/.9 var(--serif);letter-spacing:-.05em;margin:22px 0 16px;font-variation-settings:"opsz" 144}
-.fig small{font-size:.38em;vertical-align:top;color:var(--gold);margin-right:6px;position:relative;top:.2em}
+.fig{font:400 clamp(56px,9vw,116px)/.95 'Gloock',Georgia,serif;letter-spacing:-.02em;margin:22px 0 16px}
+.fig small{font:400 .4em/1 'Gloock',Georgia,serif;vertical-align:top;color:var(--gold);margin-right:6px;position:relative;top:.3em}
 .bud p{margin:0;max-width:340px;color:var(--mute);font-size:14.5px}
 .bl{display:grid;gap:10px}
 .bl div{background:var(--cream);border-radius:20px;padding:20px 22px;display:flex;justify-content:space-between;align-items:baseline;gap:14px}
 .bl span{font:400 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;opacity:.75}.bl b{font:400 24px var(--serif);letter-spacing:-.02em;text-align:right}
 .note{margin:26px 0 0;max-width:600px;font-size:12px;color:var(--mute)}
+/* volo */
+.tickets{display:flex;gap:18px;margin-top:clamp(28px,5vw,48px);align-items:stretch}
+.tk{background:#fff;border:1px solid var(--line);border-radius:26px;display:flex;flex-direction:column;flex:1 1 0;min-width:0}
+.tk .top{padding:24px 24px 20px}.tk .tag{font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
+.tk .date{font:350 clamp(44px,5vw,58px)/1 var(--serif);letter-spacing:-.03em;margin:16px 0 8px;font-variation-settings:"opsz" 144}
+.tk .route{font:350 21px/1.2 var(--serif);letter-spacing:-.01em}
+.tk .arr{margin:10px 0 0;font-size:13px;color:var(--mute)}
+.perf{position:relative;border-top:2px dashed var(--line);margin:0 22px}
+.perf:before,.perf:after{content:"";position:absolute;top:-12px;width:22px;height:22px;border-radius:50%;background:var(--cream);border:1px solid var(--line)}
+.perf:before{left:-34px;border-left-color:transparent}.perf:after{right:-34px;border-right-color:transparent}
+.tk .bot{padding:18px 24px 24px;display:grid;gap:10px;margin-top:auto}
+.kv{display:flex;justify-content:space-between;gap:12px;font-size:13.5px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.kv:last-child{border-bottom:0;padding-bottom:0}.kv span{font:400 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);padding-top:2px}.kv b{font-weight:500;text-align:right}
+.alt{margin-top:18px;background:var(--sand);border-radius:20px;padding:18px 22px;display:flex;gap:18px;align-items:baseline;flex-wrap:wrap;font-size:14px}
+.alt span{font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
+.fly{flex:0 1 290px;width:290px;max-width:100%;height:auto;align-self:center;overflow:visible}
+/* note */
+.notes{display:grid;grid-template-columns:.8fr 1.2fr;gap:clamp(26px,5vw,64px);align-items:start}
+.notes .intro{margin:18px 0 0;color:var(--mute);max-width:320px;font-size:14.5px}
+.nl{list-style:none;margin:0;padding:0}
+.nl li{display:grid;grid-template-columns:48px 1fr;gap:6px;padding:22px 0;border-top:1px solid var(--line)}
+.nl li:last-child{border-bottom:1px solid var(--line)}
+.nl i{font:500 11px var(--mono);font-style:normal;color:var(--gold);padding-top:7px}
+.nl h3{font-size:23px;margin-bottom:6px}.nl p{margin:0;font-size:14px;color:var(--mute);max-width:520px}
 /* footer */
 .foot{background:var(--green);color:var(--cream);text-align:center;padding:clamp(50px,8vw,100px) 24px;border-top:0!important}
 .foot .brand{color:var(--sage)}.foot .brand:before,.foot .brand:after{background:var(--sage)}
 .foot h2{font-size:clamp(36px,7vw,92px);margin-top:26px;letter-spacing:-.035em}.foot h2 i{color:var(--sun)}
-@media(max-width:820px){.rotta,.days,.bud{grid-template-columns:1fr}.big{position:relative;top:0;order:-1;height:auto;aspect-ratio:1.1}details ul,.cat{padding-left:22px}summary .d{min-width:48px}.pill{display:none}}
+@media(max-width:820px){.rotta,.days,.bud,.notes{grid-template-columns:1fr}.tickets{flex-direction:column}.big{position:relative;top:0;order:-1;height:auto;aspect-ratio:1.1}details ul,.cat{padding-left:22px}summary .d{min-width:48px}.pill{display:none}}
 </style>
 </head>
 <body id="top">
@@ -122,7 +158,7 @@ details li:before{content:"";position:absolute;left:0;top:18px;width:7px;height:
 <section class="band" id="tappe">
  <div class="head"><h2>Le tappe<br><i>del viaggio</i></h2><p>Un viaggio, quattro atmosfere. Dalla cultura alla natura, dal mare alla città.</p></div>
  <div class="rail" id="rail"></div>
- <div class="nav"><span class="bars"><i></i><i></i><i></i><i></i></span><button class="ar" id="nx" aria-label="Avanti">→</button></div>
+ <div class="nav"><span class="bars" id="bars"></span><button class="ar" id="nx" aria-label="Avanti">→</button></div>
 </section>
 
 <section class="band" id="giorni">
@@ -136,8 +172,18 @@ details li:before{content:"";position:absolute;left:0;top:18px;width:7px;height:
  <div><h2>La <i>rotta</i></h2><div class="mono" style="margin-top:16px">3 fasi, un solo viaggio</div>
   <div class="dl"><span class="mono">Destinazioni</span><ol><li><i>01</i>Bangkok<span>Thailandia</span></li><li><i>02</i>Siem Reap<span>Cambogia</span></li><li><i>03</i>Khao Sok<span>Thailandia</span></li><li><i>04</i>Cheow Lan Lake<span>Thailandia</span></li><li><i>05</i>Koh Tao<span>Thailandia</span></li></ol></div></div>
  <div class="stack">
-  <div class="mapcard"><h3><span class="ar">→</span>Segui la rotta</h3><p>Da Bangkok ai templi di Angkor, dalla giungla di Khao Sok alle baie di Koh Tao.</p><div id="map"></div></div>
+  <div class="mapcard"><h3>Segui la rotta</h3><div id="map"></div></div>
  </div>
+</section>
+
+<section class="band" id="volo">
+ <div class="head"><h2>Il <i>volo</i></h2><svg class="fly" viewBox="0 0 320 120" aria-hidden="true"><circle cx="8" cy="108" r="4" fill="var(--gold)"/><path d="M8 108Q150 -12 296 44" fill="none" stroke="var(--gold)" stroke-width="1.5" stroke-dasharray="3 7" stroke-linecap="round" opacity=".7"/><g transform="translate(296 44) rotate(109) scale(2.1) translate(-12 -12)" fill="var(--sun)" stroke="#1b2a52" stroke-width=".9" stroke-linejoin="round"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></g></svg><p>Riepilogo dei voli di andata e ritorno</p></div>
+ <div class="tickets">
+  <article class="tk"><div class="top"><div class="tag">Andata</div><div class="date">25 mar</div><div class="route">Venezia → Bangkok</div><p class="arr">Volo internazionale. Arrivo a Bangkok il 26 marzo.</p></div><div class="perf"></div><div class="bot"><div class="kv"><span>Compagnia</span><b>Da definire</b></div><div class="kv"><span>Orario</span><b>Da definire</b></div></div></article>
+  <article class="tk"><div class="top"><div class="tag">Volo interno</div><div class="date">1 apr</div><div class="route">Siem Reap → Bangkok → Surat Thani</div><p class="arr">Coincidenza a Bangkok, poi minivan fino a Khao Sok Village (circa 2 ore).</p></div><div class="perf"></div><div class="bot"><div class="kv"><span>Compagnia</span><b>Da definire</b></div><div class="kv"><span>Orario</span><b>Da definire</b></div></div></article>
+  <article class="tk"><div class="top"><div class="tag">Ritorno</div><div class="date">10 apr</div><div class="route">Bangkok → Casa</div><p class="arr">Trasferimento in aeroporto e volo di ritorno. Arrivo a casa l’11 aprile.</p></div><div class="perf"></div><div class="bot"><div class="kv"><span>Compagnia</span><b>Da definire</b></div><div class="kv"><span>Orario</span><b>Da definire</b></div></div></article>
+ </div>
+ <div class="alt"><span>8 aprile</span>Da Koh Tao a Bangkok: traghetto e trasferimento combinato oppure traghetto e volo, in base agli orari disponibili.</div>
 </section>
 
 <section class="band budget" id="budget">
@@ -146,6 +192,20 @@ details li:before{content:"";position:absolute;left:0;top:18px;width:7px;height:
   <div class="bl"><div><span>Spese sul posto</span><b>€ 1.060–1.680</b></div><div><span>Volo internazionale</span><b>€ 600–850</b></div><div><span>Stima complessiva</span><b>€ 1.660–2.530</b></div></div>
  </div>
  <p class="note">Stima per persona discussa durante la pianificazione. Comprende alloggi, pernottamento sul lago, pasti, trasporti, escursioni e ingressi, visto e spese varie. Non include assicurazione, immersioni e shopping.</p>
+</section>
+
+<section class="band" id="note">
+ <div class="notes">
+  <div><h2>Le <i>note</i></h2><p class="intro">Alcune cose da tenere a mente prima di partire.</p></div>
+  <ol class="nl">
+   <li><i>01</i><div><h3>Collegamenti per Koh Tao</h3><p>Il 4 e l’8 aprile i trasferimenti combinati via terra e traghetto vanno verificati con attenzione: orari e disponibilità possono cambiare.</p></div></li>
+   <li><i>02</i><div><h3>Giornate di spostamento</h3><p>L’1 aprile è dedicato soprattutto agli spostamenti: da Siem Reap a Khao Sok passando per Bangkok e Surat Thani.</p></div></li>
+   <li><i>03</i><div><h3>Condizioni e meteo</h3><p>Canoa, kayak, snorkeling e il tramonto da Pre Rup dipendono da condizioni e orari: meglio avere sempre un piano alternativo.</p></div></li>
+   <li><i>04</i><div><h3>Sul lago</h3><p>A Cheow Lan Lake si dorme in bungalow galleggianti. Le escursioni in foresta o in grotta ci sono solo se previste dalla struttura e accessibili.</p></div></li>
+   <li><i>05</i><div><h3>Fauna</h3><p>A Koh Tao si possono incontrare tartarughe e squali pinna nera, ma l’avvistamento non è mai garantito.</p></div></li>
+   <li><i>06</i><div><h3>Cosa non è incluso</h3><p>La stima del budget non comprende assicurazione, immersioni e shopping.</p></div></li>
+  </ol>
+ </div>
 </section>
 
 <footer class="band foot"><div class="brand">Tucano Travel</div><h2>Thailand<br><i>&amp;</i> Cambodia</h2></footer>
@@ -182,8 +242,24 @@ const ph=(l,src="")=>src?`<img src="${src}" alt="${l}">`:IC+"<span>Inserisci qui
 $("#c1").innerHTML=ph("Dettaglio");$("#c2").innerHTML=ph("Copertina");$("#c3").innerHTML=ph("Dettaglio");
 const CARDS=[["Siem Reap","5 giorni a Siem Reap","27–31 mar","Templi, albe e tramonti tra le rovine di Angkor."],["Khao Sok","3 giorni a Khao Sok","1–4 apr","Foresta pluviale, canoa e bungalow sul lago."],["Koh Tao","4 giorni a Koh Tao","4–8 apr","Snorkeling, baie tranquille e tartarughe."],["Bangkok","3 giorni a Bangkok","8–10 apr","Grand Palace, Wat Pho e Chinatown."]];
 $("#rail").innerHTML=CARDS.map(c=>`<article class="it"><div class="ph"><div class="slot">${ph(c[0])}</div></div><span class="mono">${c[2]}</span><h3>${c[1]}</h3><p>${c[3]}</p></article>`).join("");
-$("#nx").onclick=()=>$("#rail").scrollBy({left:260,behavior:"smooth"});
-$("#big").innerHTML='<div class="slot">'+ph("Angkor")+'</div>';
+$("#bars").innerHTML=CARDS.map((_,i)=>`<i class="${i?"":"on"}" data-idx="${i}"></i>`).join("");
+const rail=$("#rail"),bars=[...document.querySelectorAll("#bars i")];
+const syncBars=()=>{const cards=[...rail.children];if(!cards.length)return;const x0=cards[0].offsetLeft;let best=0,dist=Infinity;cards.forEach((c,i)=>{const d=Math.abs(c.offsetLeft-x0-rail.scrollLeft);if(d<dist){dist=d;best=i}});bars.forEach((b,i)=>b.classList.toggle("on",i===best))};
+rail.addEventListener("scroll",()=>requestAnimationFrame(syncBars),{passive:true});
+bars.forEach(b=>b.onclick=()=>{const i=+b.dataset.idx,cards=[...rail.children];if(cards[i])rail.scrollTo({left:cards[i].offsetLeft-cards[0].offsetLeft,behavior:"smooth"});bars.forEach((x,j)=>x.classList.toggle("on",j===i))});
+$("#nx").onclick=()=>rail.scrollBy({left:260,behavior:"smooth"});
+/* FOTO: elenca qui tutte le foto del viaggio, es. ["Angkor","foto/angkor.jpg"] */
+const PHOTOS=[["Copertina",""],["Angkor",""],["Siem Reap",""],["Khao Sok",""],["Koh Tao",""],["Bangkok",""]];
+$("#big").innerHTML='<div class="big-track" id="big-track">'+PHOTOS.map(p=>`<div class="big-slide slot">${ph(p[0],p[1])}</div>`).join("")+'</div>'+
+ '<div class="big-seg" id="big-seg">'+PHOTOS.map((_,i)=>`<i class="${i?"":"on"}" data-idx="${i}"></i>`).join("")+'</div>'+
+ (PHOTOS.length>1?'<button class="big-nav prev" id="big-prev" aria-label="Foto precedente">←</button><button class="big-nav next" id="big-next" aria-label="Foto successiva">→</button>':"");
+const track=$("#big-track"),segs=[...document.querySelectorAll("#big-seg i")];let cur=0;
+const setSeg=i=>{cur=Math.max(0,Math.min(PHOTOS.length-1,i));segs.forEach((s,j)=>s.classList.toggle("on",j===cur))};
+const show=i=>{if(!PHOTOS.length)return;cur=(i+PHOTOS.length)%PHOTOS.length;setSeg(cur);const slides=[...track.children];track.scrollTo({left:slides[cur].offsetLeft-slides[0].offsetLeft,behavior:"smooth"})};
+track.addEventListener("scroll",()=>requestAnimationFrame(()=>setSeg(Math.round(track.scrollLeft/(track.clientWidth||1)))),{passive:true});
+segs.forEach(s=>s.onclick=()=>show(+s.dataset.idx));
+if($("#big-prev"))$("#big-prev").onclick=()=>show(cur-1);
+if($("#big-next"))$("#big-next").onclick=()=>show(cur+1);
 $("#facts").innerHTML=[fm(dt(D[0][0]),{day:"numeric",month:"short"})+" — "+fm(dt(D.at(-1)[0]),{day:"numeric",month:"short"}),D.length+" giorni","2 paesi"].map(t=>`<span>${t}</span>`).join("");
 $("#days").innerHTML=D.map(d=>{const x=dt(d[0]);return `<details${d[0]==="2027-03-28"?" open":""}><summary><span class="d">${x.getDate()} ${fm(x,{month:"short"})}</span><b>${d[1].replace(/\s*->\s*/g," → ")}</b></summary><ul>${d[2].map(a=>`<li>${a}</li>`).join("")}</ul>${d[3].length?`<div class="cat">${d[3].join(" · ")}</div>`:""}</details>`}).join("");
 {const W=400,H=250,P=34,la=L.map(p=>p[2]),lo=L.map(p=>p[3]),a=Math.min(...lo),b=Math.max(...la),dx=Math.max(...lo)-a,dy=b-Math.min(...la),s=Math.min((W-2*P)/dx,(H-2*P)/dy),ox=(W-dx*s)/2,oy=(H-dy*s)/2,X=p=>ox+(p[3]-a)*s,Y=p=>oy+(b-p[2])*s,seen={};

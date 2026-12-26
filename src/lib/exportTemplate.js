@@ -158,6 +158,51 @@ function flightItemsFromExtras(extras) {
   return items;
 }
 
+function flightEntriesFromExtras(extras) {
+  const out = [];
+  (extras || []).filter((e) => e.type === "flight").forEach((e) => {
+    const title = String(e.title || "").trim();
+    (e.flights || []).forEach((f) => {
+      if (f.number || f.airline || f.depCity || f.arrCity) out.push({ f, title });
+    });
+  });
+  return out;
+}
+
+function noteEntriesFromExtras(extras) {
+  return (extras || [])
+    .filter((e) => e.type !== "costs" && e.type !== "map" && e.type !== "flight")
+    .map((e) => {
+      const meta = EXTRA_META.find((t) => t.id === e.type) || DEFAULT_EXTRA_META;
+      const items = (e.lines || []).filter((l) => String(l.text || "").trim());
+      if (!items.length) return null;
+      return { title: String(e.title || meta.label).trim(), type: e.type, items };
+    })
+    .filter(Boolean);
+}
+
+// Biglietti staccabili, condivisi da tutti i template e personalizzati via classi CSS.
+function ticketCards(entries) {
+  return entries.map(({ f, title }) => {
+    const extraTitle = title && title.toLowerCase() !== "volo" && title.toLowerCase() !== "voli" ? title : "";
+    const tag = [f.number, extraTitle].filter(Boolean).join(" · ") || "Volo";
+    const big = escapeHtml(f.depTime || f.number || "Volo");
+    const route = `${escapeHtml(f.depCity) || "—"} → ${escapeHtml(f.arrCity) || "—"}`;
+    const arr = [f.airline, f.arrTime ? `Arrivo ${f.arrTime}` : ""].filter(Boolean).map((v) => escapeHtml(v)).join(" · ");
+    const time = [f.depTime, f.arrTime].filter(Boolean).map((v) => escapeHtml(v)).join(" → ");
+    return `<article class="tk"><div class="top"><div class="tag">${escapeHtml(tag)}</div><div class="date">${big}</div><div class="route">${route}</div>${arr ? `<p class="arr">${arr}</p>` : ""}</div><div class="perf"></div><div class="bot"><div class="kv"><span>Compagnia</span><b>${escapeHtml(f.airline) || "Da definire"}</b></div><div class="kv"><span>Orario</span><b>${time || "Da definire"}</b></div></div></article>`;
+  }).join("");
+}
+
+function numberedNotes(entries, ulClass = "") {
+  return entries.map((n, i) => {
+    const list = n.items.length
+      ? `<ul${ulClass ? ` class="${ulClass}"` : ""}>${n.items.map((l) => `<li>${escapeHtml(l.text)}</li>`).join("")}</ul>`
+      : "";
+    return `<li><i>${pad(i + 1)}</i><div><h3>${escapeHtml(n.title)}</h3>${list}</div></li>`;
+  }).join("");
+}
+
 // Mappa geografica in stile luxury: carta naturale (Natural Earth), tracciato
 // dorato sottile e tappe numerate con etichette in corsivo.
 function luxuryMapSvg(locations) {
@@ -293,16 +338,6 @@ function funMapSvg(locations) {
   });
 }
 
-// Icone SVG (stroke, 24x24) usate nel documento HTML esportato — non possiamo usare i componenti
-// lucide-react lì dentro perché è markup statico, quindi ne teniamo una versione disegnata a mano per tipo.
-const EXPORT_ICON_SVGS = {
-  flight: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>',
-  security: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 5-3.5 8-7 9-3.5-1-7-4-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>',
-  vaccines: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>',
-  packing: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 12h18"/></svg>',
-  costs: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z"/><path d="M9 8h6M9 12h6"/></svg>',
-  notes: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M14 3v5h5"/><path d="M8 12h8M8 16h5"/></svg>',
-};
 const EXPORT_ICON_DEFAULT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4V3z"/></svg>';
 
 // Icone dedicate per le categorie di viaggio, usate nell'infografica "Stile del viaggio" dell'export.
@@ -324,7 +359,7 @@ const RED_ARROW_LEFT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColo
 // segnaposto {{...}} dal renderExportTemplate.
 //
 // Parametri waves-specific (opzionali, usati solo dal template waves):
-//   country, continent, description, difficulty, budget, bestPeriod, transport, tips, sourceUrl
+//   country, continent, description, difficulty, budget, bestPeriod, transport, sourceUrl
 export function buildParts({
   tripTitle,
   days,
@@ -338,7 +373,6 @@ export function buildParts({
   budget = "",
   bestPeriod = "",
   transport = "",
-  tips = "",
   sourceUrl = "",
   brandName = "Tucano Travel",
 }) {
@@ -356,6 +390,8 @@ export function buildParts({
     ? `${escapeHtml(brandWords[0])}<br><em>${escapeHtml(brandWords.slice(1).join(" "))}</em>`
     : `<em>${brandEsc}</em>`;
   const sortedDayEntries = Object.entries(days || {}).sort(([a], [b]) => (a < b ? -1 : 1));
+  const sharedFlightEntries = flightEntriesFromExtras(extras);
+  const sharedNoteEntries = noteEntriesFromExtras(extras);
 
   let dateRangeLabel = "";
   if (sortedDayEntries.length) {
@@ -454,60 +490,30 @@ export function buildParts({
   </div>`
     : "";
 
-  const flightCardHtml = (extras || [])
-    .filter((extra) => extra.type === "flight")
-    .map((extra) => {
-      const meta = EXTRA_META.find((t) => t.id === extra.type) || DEFAULT_EXTRA_META;
-      const iconSvg = EXPORT_ICON_SVGS.flight || EXPORT_ICON_DEFAULT;
-      const flights = (extra.flights || []).filter((f) => f.number || f.airline || f.depCity || f.arrCity);
-      return `
-        <div class="info-card flight-card">
-          <div class="info-card-head">
-            <span class="info-icon" style="color:${meta.color}">${iconSvg}</span>
-            <p class="info-card-title">${escapeHtml(extra.title)}</p>
-          </div>
-          ${flights.length ? flights.map((f) => `
-            <div class="flight-row">
-              <p class="flight-meta">${[escapeHtml(f.number), escapeHtml(f.airline)].filter(Boolean).join(" · ") || "Volo"}</p>
-              <div class="flight-route-row">
-                <span><strong>${escapeHtml(f.depCity) || "—"}</strong>${f.depTime ? ` ${escapeHtml(f.depTime)}` : ""}</span>
-                <span class="arrow">→</span>
-                <span><strong>${escapeHtml(f.arrCity) || "—"}</strong>${f.arrTime ? ` ${escapeHtml(f.arrTime)}` : ""}</span>
-              </div>
-            </div>`).join("") : `<p class="muted">Nessun volo inserito</p>`}
-        </div>`;
-    }).join("");
+  const classicVoloSection = sharedFlightEntries.length
+    ? `\n      <p class="section-label" id="volo">Volo</p>\n      <p class="classic-h">Il volo</p>\n      <p class="classic-sub">Riepilogo dei voli di andata e ritorno</p>\n      <div class="vfly">${ticketCards(sharedFlightEntries)}</div>`
+    : "";
 
-  const infoCards = (extras || []).filter((extra) => extra.type !== "flight" && extra.type !== "map").map((extra) => {
-    const meta = EXTRA_META.find((t) => t.id === extra.type) || DEFAULT_EXTRA_META;
-    const iconSvg = EXPORT_ICON_SVGS[extra.type] || EXPORT_ICON_DEFAULT;
-    const isPacking = extra.type === "packing";
-    const isCosts = extra.type === "costs";
-    const cardHead = `
-      <div class="info-card-head">
-        <span class="info-icon" style="color:${meta.color}">${iconSvg}</span>
-        <p class="info-card-title">${escapeHtml(extra.title)}</p>
-      </div>`;
+  const classicNoteSection = sharedNoteEntries.length
+    ? `\n      <p class="section-label" id="note">Note</p>\n      <p class="classic-h">Le note</p>\n      <ol class="cnlist">${numberedNotes(sharedNoteEntries, "acts")}</ol>`
+    : "";
 
-    if (isCosts) {
-      const rows = extra.lines.filter((l) => (l.desc || "").trim() || (l.value || "").trim());
-      const total = rows.reduce((sum, l) => sum + (parseFloat(String(l.value).replace(",", ".")) || 0), 0);
-      const fmt = (n) => new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR" }).format(n);
-      return `
+  const classicCostCards = (extras || []).filter((extra) => extra.type === "costs").map((extra) => {
+    const rows = (extra.lines || []).filter((l) => (l.desc || "").trim() || (l.value || "").trim());
+    const total = rows.reduce((sum, l) => sum + (parseFloat(String(l.value).replace(",", ".")) || 0), 0);
+    const fmt = (n) => new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR" }).format(n);
+    return `
         <div class="info-card cost-card">
-          ${cardHead}
+          <div class="info-card-head">
+            <p class="info-card-title">${escapeHtml(extra.title || "Costi")}</p>
+          </div>
           ${rows.length ? `<table class="cost-table">${rows.map((l) => `<tr><td>${escapeHtml(l.desc)}</td><td class="val">${fmt(parseFloat(String(l.value).replace(",", ".")) || 0)}</td></tr>`).join("")}</table>` : `<p class="muted">Nessuna voce</p>`}
           <div class="cost-total"><span>Totale</span><span>${fmt(total)}</span></div>
         </div>`;
-    }
-
-    const lines = extra.lines.filter((l) => l.text.trim());
-    return `
-      <div class="info-card">
-        ${cardHead}
-        ${lines.length ? `<ul class="acts">${lines.map((l) => `<li>${isPacking ? (l.done ? "☑ " : "☐ ") : ""}${escapeHtml(l.text)}</li>`).join("")}</ul>` : `<p class="muted">Nessuna voce</p>`}
-      </div>`;
   }).join("");
+  const classicCostsSection = classicCostCards
+    ? `\n      <p class="section-label" id="costi">Costi</p>\n      <p class="classic-h">Il budget</p>\n      ${classicCostCards}`
+    : "";
 
   const coverStyle = coverImageUrl
     ? `background: linear-gradient(180deg, rgba(28,67,63,.15) 0%, rgba(28,67,63,.82) 100%), url('${escapeHtml(coverImageUrl)}') center/cover no-repeat;`
@@ -583,11 +589,23 @@ export function buildParts({
     })
     .join("");
 
-  // --- Waves extras (costs, checklist, tips) ---
-  const costsBlocks = (extras || []).filter((e) => e.type === "costs");
-  const otherBlocks = (extras || []).filter((e) => e.type !== "costs" && e.type !== "flight" && e.type !== "map");
+  // --- Waves: volo, costi e note in sezioni dedicate ---
+  const wavesVoloSection = sharedFlightEntries.length
+    ? `
+<section id="volo">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="label">Volo</div>
+      <h2 class="section-title serif">Il <i>volo</i></h2>
+      <p class="lede">Riepilogo dei voli di andata e ritorno</p>
+    </div>
+    <div class="vfly">${ticketCards(sharedFlightEntries)}</div>
+  </div>
+</section>`
+    : "";
 
-  const costsHtml = costsBlocks
+  const costsHtml = (extras || [])
+    .filter((e) => e.type === "costs")
     .map((e) => {
       const rows = (e.lines || [])
         .filter((l) => (l.desc || "").trim() || (l.value || "").trim())
@@ -600,20 +618,31 @@ export function buildParts({
     })
     .join("");
 
-  const checklistHtml = otherBlocks
-    .map((e) => {
-      const items = (e.lines || [])
-        .filter((l) => (l.text || "").trim())
-        .map((l) => `<li><span class="box"></span><span>${escapeHtml(l.text)}</span></li>`)
-        .join("");
-      return `<div class="extra-block"><h3 class="extra-title serif">${escapeHtml(e.title || "Note")}</h3><ul class="checklist">${items}</ul></div>`;
-    })
-    .join("");
+  const wavesExtrasSection = costsHtml
+    ? `
+<section id="extras">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="label">Costi</div>
+      <h2 class="section-title serif">Costi del <i>viaggio</i></h2>
+    </div>
+    <div class="extras-stack">${costsHtml}</div>
+  </div>
+</section>`
+    : "";
 
-  const extrasGrid = `<div class="extras-col">${costsHtml}</div><div class="extras-col">${checklistHtml}</div>`;
-
-  const tipsHtml = "";
-  const tipsStyle = ' style="display:none"';
+  const wavesNoteSection = sharedNoteEntries.length
+    ? `
+<section id="note">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="label">Note</div>
+      <h2 class="section-title serif">Le <i>note</i></h2>
+    </div>
+    <ol class="nlist">${numberedNotes(sharedNoteEntries)}</ol>
+  </div>
+</section>`
+    : "";
 
   const footerSrc = sourceUrl
     ? `Fonte itinerario · <a href="${escapeHtml(sourceUrl)}" target="_blank" rel="noopener">${escapeHtml(sourceUrl.replace("https://", ""))}</a>`
@@ -724,43 +753,21 @@ export function buildParts({
  </section>`;
   }
 
-  const luxuryFlightItems = flightItemsFromExtras(extras);
-  const luxuryFlightHtml = luxuryFlightItems.length
-    ? `<div class="xblock"><h3>Voli</h3><div class="xflights">${luxuryFlightItems.map((f) => `
-      <div class="xflight">
-        <div class="xflight-meta">${[f.number, f.airline].filter(Boolean).map((v) => escapeHtml(v)).join(" · ") || "Volo"}</div>
-        <div class="xflight-route">
-          <span><strong>${escapeHtml(f.depCity) || "—"}</strong>${f.depTime ? `<em>${escapeHtml(f.depTime)}</em>` : ""}</span>
-          <span class="xarrow">→</span>
-          <span><strong>${escapeHtml(f.arrCity) || "—"}</strong>${f.arrTime ? `<em>${escapeHtml(f.arrTime)}</em>` : ""}</span>
-        </div>
-      </div>`).join("")}</div></div>`
-    : "";
-
-  const luxuryListBlocks = (extras || [])
-    .filter((e) => e.type !== "costs" && e.type !== "map" && e.type !== "flight")
-    .map((e) => {
-      const meta = EXTRA_META.find((t) => t.id === e.type) || DEFAULT_EXTRA_META;
-      const lines = (e.lines || []).filter((l) => String(l.text || "").trim());
-      if (!lines.length) return "";
-      const isPacking = e.type === "packing";
-      return `<div class="xblock"><h3>${escapeHtml(e.title || meta.label)}</h3><ul class="xlist">${lines.map((l) => `<li>${isPacking ? `<span class="chk${l.done ? " done" : ""}"></span>` : ""}<span>${escapeHtml(l.text)}</span></li>`).join("")}</ul></div>`;
-    })
-    .join("");
-
-  const luxuryTips = tips
-    ? `<blockquote class="xquote"><span class="lbl">Buono a sapersi</span><p>${escapeHtml(tips)}</p></blockquote>`
-    : "";
-  const luxuryExtraBlocks = `${luxuryFlightHtml}${luxuryListBlocks}`;
-  const luxuryExtrasSection = luxuryExtraBlocks || luxuryTips
+  const luxuryVoloSection = sharedFlightEntries.length
     ? `
- <section>
-  <div class="sh"><div><span class="lbl">Da sapere</span><h2>Prima di <i>partire</i></h2></div><p>Voli, note e indicazioni pratiche per affrontare il viaggio con serenità.</p></div>
-  ${luxuryExtraBlocks ? `<div class="xgrid">${luxuryExtraBlocks}</div>` : ""}
-  ${luxuryTips}
+ <section id="volo">
+  <div class="sh"><div><span class="lbl">Trasferimenti</span><h2>Il <i>volo</i></h2></div><p>Riepilogo dei voli di andata e ritorno</p></div>
+  <div class="vfly">${ticketCards(sharedFlightEntries)}</div>
  </section>`
     : "";
 
+  const luxuryNoteSection = sharedNoteEntries.length
+    ? `
+ <section id="note">
+  <div class="sh"><div><span class="lbl">Da tenere a mente</span><h2>Le <i>note</i></h2></div><p>Indicazioni pratiche per affrontare il viaggio con serenità.</p></div>
+  <ol class="nlist">${numberedNotes(sharedNoteEntries)}</ol>
+ </section>`
+    : "";
   const luxuryFooterRange = firstDay && lastDay ? luxuryMonthYearRange(firstDay, lastDay) : "";
   const luxuryFooterLine = [escapeHtml(tripTitle || "Il mio viaggio"), brandEsc, escapeHtml(luxuryFooterRange)].filter(Boolean).join(" · ");
 
@@ -896,43 +903,21 @@ export function buildParts({
  </section>`;
   }
 
-  const funFlightItems = flightItemsFromExtras(extras);
-  const funFlightHtml = funFlightItems.length
-    ? `<div class="xcard"><h3>Voli</h3><div class="xflights">${funFlightItems.map((f) => `
-      <div class="xflight">
-        <div class="xflight-meta">${[f.number, f.airline].filter(Boolean).map((v) => escapeHtml(v)).join(" · ") || "Volo"}</div>
-        <div class="xflight-route">
-          <span><strong>${escapeHtml(f.depCity) || "—"}</strong>${f.depTime ? `<em>${escapeHtml(f.depTime)}</em>` : ""}</span>
-          <span class="xarrow">→</span>
-          <span><strong>${escapeHtml(f.arrCity) || "—"}</strong>${f.arrTime ? `<em>${escapeHtml(f.arrTime)}</em>` : ""}</span>
-        </div>
-      </div>`).join("")}</div></div>`
-    : "";
-
-  const funListBlocks = (extras || [])
-    .filter((e) => e.type !== "costs" && e.type !== "map" && e.type !== "flight")
-    .map((e) => {
-      const meta = EXTRA_META.find((t) => t.id === e.type) || DEFAULT_EXTRA_META;
-      const lines = (e.lines || []).filter((l) => String(l.text || "").trim());
-      if (!lines.length) return "";
-      const isPacking = e.type === "packing";
-      return `<div class="xcard"><h3>${escapeHtml(e.title || meta.label)}</h3><ul class="xlist">${lines.map((l) => `<li>${isPacking ? `<span class="chk${l.done ? " done" : ""}"></span>` : `<span class="dot"></span>`}<span>${escapeHtml(l.text)}</span></li>`).join("")}</ul></div>`;
-    })
-    .join("");
-
-  const funTips = tips
-    ? `<blockquote class="xquote"><span class="xlbl">Buono a sapersi</span><p>${escapeHtml(tips)}</p></blockquote>`
-    : "";
-  const funExtraBlocks = `${funFlightHtml}${funListBlocks}`;
-  const funExtrasSection = funExtraBlocks || funTips
+  const funVoloSection = sharedFlightEntries.length
     ? `
- <section id="extras">
-  <div class="sh"><h2>Prima di <em>partire</em></h2><p>Voli, note e indicazioni pratiche per affrontare il viaggio con serenità.</p></div>
-  ${funExtraBlocks ? `<div class="xgrid">${funExtraBlocks}</div>` : ""}
-  ${funTips}
- </section>`
+  <section id="volo">
+   <div class="sh"><h2>Il <em>volo</em></h2><p>Riepilogo dei voli di andata e ritorno</p></div>
+   <div class="vfly">${ticketCards(sharedFlightEntries)}</div>
+  </section>`
     : "";
 
+  const funNoteSection = sharedNoteEntries.length
+    ? `
+  <section id="note">
+   <div class="sh"><h2>Le <em>note</em></h2><p>Indicazioni pratiche per affrontare il viaggio con serenità.</p></div>
+   <ol class="nlist">${numberedNotes(sharedNoteEntries)}</ol>
+  </section>`
+    : "";
   const funFooterRange = firstDay && lastDay ? luxuryMonthYearRange(firstDay, lastDay) : "";
   const funFooterLine = [escapeHtml(tripTitle || "Il mio viaggio"), brandEsc, escapeHtml(funFooterRange)].filter(Boolean).join(" · ");
 
@@ -1175,7 +1160,7 @@ export function buildParts({
 <section class="band" id="tappe">
  <div class="head"><h2>Le tappe<br><i>del viaggio</i></h2><p>Un viaggio, ${funStops.length === 1 ? "una sola tappa" : `${funStops.length} tappe`}. Da vivere senza fretta.</p></div>
  <div class="rail" id="rail">${indacoCards}</div>
- <div class="nav"><span class="bars"><i></i><i></i><i></i><i></i></span><div class="red-scroll-btns" style="display:flex;gap:8px"><button class="ar" id="nx-prev" aria-label="Indietro">${RED_ARROW_LEFT}</button><button class="ar" id="nx" aria-label="Avanti">${RED_ARROW_RIGHT}</button></div></div>
+ <div class="nav"><span class="bars" id="bars">${funStops.map((_, i) => `<i class="${i === 0 ? "on" : ""}" data-idx="${i}"></i>`).join("")}</span><div class="red-scroll-btns" style="display:flex;gap:8px"><button class="ar" id="nx-prev" aria-label="Indietro">${RED_ARROW_LEFT}</button><button class="ar" id="nx" aria-label="Avanti">${RED_ARROW_RIGHT}</button></div></div>
 </section>` : "";
 
   const indacoDays = sortedDayEntries.map(([iso, entry], idx) => {
@@ -1191,10 +1176,15 @@ export function buildParts({
     ? `Le tappe e le attività dell'itinerario ${brandEsc}, dal ${firstDay.getDate()} ${MONTHS[firstDay.getMonth()].toLowerCase()} al ${lastDay.getDate()} ${MONTHS[lastDay.getMonth()].toLowerCase()}.`
     : `Le tappe e le attività dell'itinerario ${brandEsc}.`;
 
-  const indacoBigImageSrc = indacoCover || indacoDayImages[0] || "";
-  const indacoBigImage = indacoBigImageSrc
-    ? `<div class="slot"><img src="${escapeHtml(indacoBigImageSrc)}" alt="${escapeHtml(tripTitle || "Copertina")}"></div>`
-    : `<div class="slot">${indacoPhotoIcon}<span>Inserisci qui<br>la tua foto</span></div>`;
+  // Galleria con tutte le foto del viaggio (copertina + foto dei giorni, senza duplicati)
+  const indacoGallerySlides = galleryImages.length
+    ? galleryImages.map((img, i) => `<div class="big-slide slot"><img src="${escapeHtml(img.src)}" alt="${escapeHtml(img.label)}" loading="${i === 0 ? "eager" : "lazy"}"></div>`).join("")
+    : `<div class="big-slide slot">${indacoPhotoIcon}<span>Inserisci qui<br>la tua foto</span></div>`;
+  const indacoGallerySeg = `<div class="big-seg" id="big-seg">${galleryImages.map((_, i) => `<i class="${i === 0 ? "on" : ""}" data-idx="${i}"></i>`).join("")}</div>`;
+  const indacoGalleryNav = galleryImages.length > 1
+    ? `<button class="big-nav prev" id="big-prev" aria-label="Foto precedente">${RED_ARROW_LEFT}</button><button class="big-nav next" id="big-next" aria-label="Foto successiva">${RED_ARROW_RIGHT}</button>`
+    : "";
+  const indacoGallery = `<div class="big-track" id="big-track">${indacoGallerySlides}</div>${indacoGallerySeg}${indacoGalleryNav}`;
 
   const indacoRouteItems = funStops.map((s, i) => `<li><i>${pad(i + 1)}</i>${escapeHtml(s.name)}<span>${escapeHtml(country || "")}</span></li>`).join("");
   const indacoMapSvg = funMapLocations.length ? (() => {
@@ -1239,7 +1229,7 @@ export function buildParts({
  <div><h2>La <i>rotta</i></h2><div class="mono" style="margin-top:16px">${escapeHtml(indacoRouteSummary)}</div>
   ${indacoRouteItems ? `<div class="dl"><span class="mono">Destinazioni</span><ol>${indacoRouteItems}</ol></div>` : ""}</div>
  <div class="stack">
-  ${indacoMapSvg ? `<div class="mapcard"><h3><span class="ar" style="width:34px;height:34px;font-size:13px">→</span>Segui la rotta</h3><p>${escapeHtml(description || "Le tappe principali del percorso, in ordine di viaggio.")}</p><div id="map">${indacoMapSvg}</div></div>` : ""}
+  ${indacoMapSvg ? `<div class="mapcard"><h3>Segui la rotta</h3><div id="map">${indacoMapSvg}</div></div>` : ""}
  </div>
 </section>` : "";
 
@@ -1258,15 +1248,65 @@ export function buildParts({
  </div>
 </section>`;
   })() : "";
+
+  // Volo: biglietti staccabili con la grafica del template Indaco
+  const indacoFlySvg = `<svg class="fly" viewBox="0 0 320 120" aria-hidden="true"><circle cx="8" cy="108" r="4" fill="var(--gold)"/><path d="M8 108Q150 -12 296 44" fill="none" stroke="var(--gold)" stroke-width="1.5" stroke-dasharray="3 7" stroke-linecap="round" opacity=".7"/><g transform="translate(296 44) rotate(109) scale(2.1) translate(-12 -12)" fill="var(--sun)" stroke="#1b2a52" stroke-width=".9" stroke-linejoin="round"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></g></svg>`;
+  const indacoFlightEntries = (extras || [])
+    .filter((e) => e.type === "flight")
+    .flatMap((e) => (e.flights || [])
+      .filter((f) => f.number || f.airline || f.depCity || f.arrCity)
+      .map((f) => ({ f, title: String(e.title || "").trim() })));
+  const indacoTickets = indacoFlightEntries.map(({ f, title }) => {
+    const extraTitle = title && title.toLowerCase() !== "volo" && title.toLowerCase() !== "voli" ? title : "";
+    const tag = [f.number, extraTitle].filter(Boolean).join(" · ") || "Volo";
+    const big = escapeHtml(f.depTime || f.number || "Volo");
+    const route = `${escapeHtml(f.depCity) || "—"} → ${escapeHtml(f.arrCity) || "—"}`;
+    const arr = [f.airline, f.arrTime ? `Arrivo ${f.arrTime}` : ""].filter(Boolean).map((v) => escapeHtml(v)).join(" · ");
+    const time = [f.depTime, f.arrTime].filter(Boolean).map((v) => escapeHtml(v)).join(" → ");
+    return `<article class="tk"><div class="top"><div class="tag">${escapeHtml(tag)}</div><div class="date">${big}</div><div class="route">${route}</div>${arr ? `<p class="arr">${arr}</p>` : ""}</div><div class="perf"></div><div class="bot"><div class="kv"><span>Compagnia</span><b>${escapeHtml(f.airline) || "Da definire"}</b></div><div class="kv"><span>Orario</span><b>${time || "Da definire"}</b></div></div></article>`;
+  }).join("");
+  const indacoVoloSection = indacoTickets
+    ? `
+<section class="band" id="volo">
+ <div class="head"><h2>Il <i>volo</i></h2>${indacoFlySvg}<p>Riepilogo dei voli di andata e ritorno</p></div>
+ <div class="tickets">${indacoTickets}</div>
+</section>`
+    : "";
+
+  // Note: elenco numerato con la grafica del template Indaco
+  const indacoNoteEntries = (extras || [])
+    .filter((e) => e.type !== "costs" && e.type !== "map" && e.type !== "flight")
+    .map((e) => {
+      const meta = EXTRA_META.find((t) => t.id === e.type) || DEFAULT_EXTRA_META;
+      const lines = (e.lines || []).filter((l) => String(l.text || "").trim());
+      if (!lines.length) return null;
+      return {
+        title: String(e.title || meta.label).trim(),
+        text: lines.map((l) => String(l.text).trim()).join(" "),
+      };
+    })
+    .filter(Boolean);
+  const indacoNoteItems = indacoNoteEntries.map((n, i) => `<li><i>${pad(i + 1)}</i><div><h3>${escapeHtml(n.title)}</h3><p>${escapeHtml(n.text)}</p></div></li>`).join("");
+  const indacoNoteSection = indacoNoteItems
+    ? `
+<section class="band" id="note">
+ <div class="notes">
+  <div><h2>Le <i>note</i></h2><p class="intro">Alcune cose da tenere a mente prima di partire.</p></div>
+  <ol class="nl">${indacoNoteItems}</ol>
+ </div>
+</section>`
+    : "";
   return {
     title: tripTitle || "Il mio viaggio",
     coverStyle,
     coverSub: dateRangeLabel ? `<p class="cover-sub">${dateRangeLabel}</p>` : "",
     styleBreakdown: categoryBreakdownBlock,
     map: mapSection,
-    flights: flightCardHtml ? `<div class="info-stack flight-top">${flightCardHtml}</div>` : "",
     days: dayBlocks || '<p class="muted">Nessuna giornata pianificata.</p>',
-    extras: infoCards ? `<p class="section-label">Informazioni per il viaggio</p><div class="info-stack">${infoCards}</div>` : "",
+    // Classic-specific
+    classicVoloSection,
+    classicCostsSection,
+    classicNoteSection,
     // Waves-specific
     heroEyebrow,
     heroSub,
@@ -1276,9 +1316,9 @@ export function buildParts({
     overviewFacts,
     overviewTransport,
     daystrip,
-    extrasGrid,
-    tips: tipsHtml,
-    tipsStyle,
+    wavesVoloSection,
+    wavesExtrasSection,
+    wavesNoteSection,
     mapSectionFull,
     footerSrc,
     // Luxury-specific
@@ -1295,7 +1335,8 @@ export function buildParts({
     luxuryDays,
     luxuryMapSection,
     luxuryBudgetSection,
-    luxuryExtrasSection,
+    luxuryVoloSection,
+    luxuryNoteSection,
     luxuryFooterLine,
     // Fun-specific
     funKicker,
@@ -1310,7 +1351,8 @@ export function buildParts({
     funDays,
     funMapSection,
     funBudgetSection,
-    funExtrasSection,
+    funVoloSection,
+    funNoteSection,
     funFooterLine,
     // Red-specific
     redTitle,
@@ -1331,9 +1373,11 @@ export function buildParts({
     indacoRouteSection,
     indacoDaysIntro,
     indacoDays,
-    indacoBigImage,
+    indacoGallery,
     indacoRottaSection,
     indacoBudgetSection,
+    indacoVoloSection,
+    indacoNoteSection,
     indacoFooterTitle,
     // Brand
     brandName: brandEsc,
@@ -1354,9 +1398,11 @@ export function renderExportTemplate(template, parts) {
   html = insert(html, "{{COVER_SUB}}", parts.coverSub);
   html = insert(html, "{{STYLE_BREAKDOWN}}", parts.styleBreakdown);
   html = insert(html, "{{MAP}}", parts.map);
-  html = insert(html, "{{FLIGHTS}}", parts.flights);
   html = insert(html, "{{DAYS}}", parts.days);
-  html = insert(html, "{{EXTRAS}}", parts.extras);
+  // Classic-specific tokens
+  if (parts.classicVoloSection !== undefined) html = insert(html, "{{CLASSIC_VOLO_SECTION}}", parts.classicVoloSection);
+  if (parts.classicCostsSection !== undefined) html = insert(html, "{{CLASSIC_COSTS_SECTION}}", parts.classicCostsSection);
+  if (parts.classicNoteSection !== undefined) html = insert(html, "{{CLASSIC_NOTE_SECTION}}", parts.classicNoteSection);
   // Waves-specific tokens
   if (parts.heroEyebrow !== undefined) html = insert(html, "{{HERO_EYEBROW}}", parts.heroEyebrow);
   if (parts.heroSub !== undefined) html = insert(html, "{{HERO_SUB}}", parts.heroSub);
@@ -1366,9 +1412,9 @@ export function renderExportTemplate(template, parts) {
   if (parts.overviewFacts !== undefined) html = insert(html, "{{OVERVIEW_FACTS}}", parts.overviewFacts);
   if (parts.overviewTransport !== undefined) html = insert(html, "{{OVERVIEW_TRANSPORT}}", parts.overviewTransport);
   if (parts.daystrip !== undefined) html = insert(html, "{{DAYSTRIP}}", parts.daystrip);
-  if (parts.extrasGrid !== undefined) html = insert(html, "{{WAVES_EXTRAS}}", parts.extrasGrid);
-  if (parts.tips !== undefined) html = insert(html, "{{TIPS}}", parts.tips);
-  if (parts.tipsStyle !== undefined) html = insert(html, "{{TIPS_STYLE}}", parts.tipsStyle);
+  if (parts.wavesVoloSection !== undefined) html = insert(html, "{{WAVES_VOLO_SECTION}}", parts.wavesVoloSection);
+  if (parts.wavesExtrasSection !== undefined) html = insert(html, "{{WAVES_EXTRAS_SECTION}}", parts.wavesExtrasSection);
+  if (parts.wavesNoteSection !== undefined) html = insert(html, "{{WAVES_NOTE_SECTION}}", parts.wavesNoteSection);
   if (parts.mapSectionFull !== undefined) html = insert(html, "{{MAP_SECTION}}", parts.mapSectionFull);
   if (parts.footerSrc !== undefined) html = insert(html, "{{FOOTER_SRC}}", parts.footerSrc);
   if (parts.luxuryHeroArt !== undefined) html = insert(html, "{{LUXURY_HERO_ART}}", parts.luxuryHeroArt);
@@ -1384,7 +1430,8 @@ export function renderExportTemplate(template, parts) {
   if (parts.luxuryDays !== undefined) html = insert(html, "{{LUXURY_DAYS}}", parts.luxuryDays);
   if (parts.luxuryMapSection !== undefined) html = insert(html, "{{LUXURY_MAP_SECTION}}", parts.luxuryMapSection);
   if (parts.luxuryBudgetSection !== undefined) html = insert(html, "{{LUXURY_BUDGET_SECTION}}", parts.luxuryBudgetSection);
-  if (parts.luxuryExtrasSection !== undefined) html = insert(html, "{{LUXURY_EXTRAS_SECTION}}", parts.luxuryExtrasSection);
+  if (parts.luxuryVoloSection !== undefined) html = insert(html, "{{LUXURY_VOLO_SECTION}}", parts.luxuryVoloSection);
+  if (parts.luxuryNoteSection !== undefined) html = insert(html, "{{LUXURY_NOTE_SECTION}}", parts.luxuryNoteSection);
   if (parts.luxuryFooterLine !== undefined) html = insert(html, "{{LUXURY_FOOTER_LINE}}", parts.luxuryFooterLine);
   // Fun-specific tokens
   if (parts.funKicker !== undefined) html = insert(html, "{{FUN_KICKER}}", parts.funKicker);
@@ -1399,7 +1446,8 @@ export function renderExportTemplate(template, parts) {
   if (parts.funDays !== undefined) html = insert(html, "{{FUN_DAYS}}", parts.funDays);
   if (parts.funMapSection !== undefined) html = insert(html, "{{FUN_MAP_SECTION}}", parts.funMapSection);
   if (parts.funBudgetSection !== undefined) html = insert(html, "{{FUN_BUDGET_SECTION}}", parts.funBudgetSection);
-  if (parts.funExtrasSection !== undefined) html = insert(html, "{{FUN_EXTRAS_SECTION}}", parts.funExtrasSection);
+  if (parts.funVoloSection !== undefined) html = insert(html, "{{FUN_VOLO_SECTION}}", parts.funVoloSection);
+  if (parts.funNoteSection !== undefined) html = insert(html, "{{FUN_NOTE_SECTION}}", parts.funNoteSection);
   if (parts.funFooterLine !== undefined) html = insert(html, "{{FUN_FOOTER_LINE}}", parts.funFooterLine);
   // Brand tokens
   if (parts.brandName !== undefined) html = insert(html, "{{BRAND_NAME}}", parts.brandName);
@@ -1425,9 +1473,11 @@ export function renderExportTemplate(template, parts) {
   if (parts.indacoRouteSection !== undefined) html = insert(html, "{{INDACO_ROUTE_SECTION}}", parts.indacoRouteSection);
   if (parts.indacoDaysIntro !== undefined) html = insert(html, "{{INDACO_DAYS_INTRO}}", parts.indacoDaysIntro);
   if (parts.indacoDays !== undefined) html = insert(html, "{{INDACO_DAYS}}", parts.indacoDays);
-  if (parts.indacoBigImage !== undefined) html = insert(html, "{{INDACO_BIG_IMAGE}}", parts.indacoBigImage);
+  if (parts.indacoGallery !== undefined) html = insert(html, "{{INDACO_GALLERY}}", parts.indacoGallery);
   if (parts.indacoRottaSection !== undefined) html = insert(html, "{{INDACO_ROTTA_SECTION}}", parts.indacoRottaSection);
   if (parts.indacoBudgetSection !== undefined) html = insert(html, "{{INDACO_BUDGET_SECTION}}", parts.indacoBudgetSection);
+  if (parts.indacoVoloSection !== undefined) html = insert(html, "{{INDACO_VOLO_SECTION}}", parts.indacoVoloSection);
+  if (parts.indacoNoteSection !== undefined) html = insert(html, "{{INDACO_NOTE_SECTION}}", parts.indacoNoteSection);
   if (parts.indacoFooterTitle !== undefined) html = insert(html, "{{INDACO_FOOTER_TITLE}}", parts.indacoFooterTitle);
   return html;
 }
