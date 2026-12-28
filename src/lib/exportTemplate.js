@@ -1132,10 +1132,6 @@ export function buildParts({
     { cls: "pill", label: "Dettaglio", src: indacoCollageImages[2] },
   ].map((s) => `<div class="ph-slot ${s.cls}">${s.src ? `<img src="${escapeHtml(s.src)}" alt="${escapeHtml(s.label)}">` : `${indacoPhotoIcon}<span>${escapeHtml(s.label)}</span>`}</div>`).join("");
 
-  const indacoIntro = description
-    ? `<p class="intro">${escapeHtml(description)}</p>`
-    : `<p class="intro">Un itinerario pensato per vivere ogni tappa con il giusto ritmo.</p>`;
-
   const indacoFactsParts = [];
   if (firstDay && lastDay) {
     const fmt = (d) => `${d.getDate()} ${MONTHS[d.getMonth()].slice(0, 3).toLowerCase()}`;
@@ -1229,7 +1225,7 @@ export function buildParts({
  <div><h2>La <i>rotta</i></h2><div class="mono" style="margin-top:16px">${escapeHtml(indacoRouteSummary)}</div>
   ${indacoRouteItems ? `<div class="dl"><span class="mono">Destinazioni</span><ol>${indacoRouteItems}</ol></div>` : ""}</div>
  <div class="stack">
-  ${indacoMapSvg ? `<div class="mapcard"><h3>Segui la rotta</h3><div id="map">${indacoMapSvg}</div></div>` : ""}
+  ${indacoMapSvg ? `<div class="mapcard"><div id="map">${indacoMapSvg}</div></div>` : ""}
  </div>
 </section>` : "";
 
@@ -1368,7 +1364,6 @@ export function buildParts({
     // Indaco-specific
     indacoHeroTitle,
     indacoCollage,
-    indacoIntro,
     indacoFacts,
     indacoRouteSection,
     indacoDaysIntro,
@@ -1468,7 +1463,6 @@ export function renderExportTemplate(template, parts) {
   // Indaco-specific tokens
   if (parts.indacoHeroTitle !== undefined) html = insert(html, "{{INDACO_HERO_TITLE}}", parts.indacoHeroTitle);
   if (parts.indacoCollage !== undefined) html = insert(html, "{{INDACO_COLLAGE}}", parts.indacoCollage);
-  if (parts.indacoIntro !== undefined) html = insert(html, "{{INDACO_INTRO}}", parts.indacoIntro);
   if (parts.indacoFacts !== undefined) html = insert(html, "{{INDACO_FACTS}}", parts.indacoFacts);
   if (parts.indacoRouteSection !== undefined) html = insert(html, "{{INDACO_ROUTE_SECTION}}", parts.indacoRouteSection);
   if (parts.indacoDaysIntro !== undefined) html = insert(html, "{{INDACO_DAYS_INTRO}}", parts.indacoDaysIntro);

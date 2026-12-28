@@ -1621,7 +1621,7 @@ h2{font-size:clamp(34px,5.4vw,64px)}h2 i,h1 i{font-style:italic;font-weight:300;
 .brand:before,.brand:after{content:"";width:34px;height:1px;background:var(--ink);opacity:.4}
 .hero h1,.foot h2{font-family:'Gloock',Georgia,serif;font-weight:400;font-variation-settings:normal;letter-spacing:-.02em}
 .hero h1 i,.foot h2 i{font-family:var(--serif);font-weight:300;font-variation-settings:"opsz" 144,"SOFT" 100}
-.hero h1{font-size:clamp(46px,10.5vw,140px);margin:clamp(30px,5vw,56px) 0 0;line-height:.92}
+.hero h1{font-size:clamp(40px,9vw,116px);margin:clamp(30px,5vw,56px) 0 0;line-height:.92}
 .hero h1 i{display:inline-block;margin-right:.08em}
 .collage{display:flex;justify-content:center;align-items:flex-end;gap:clamp(10px,2.4vw,28px);margin-top:clamp(26px,4vw,48px);position:relative}
 .collage:before{content:"";position:absolute;left:50%;bottom:6%;width:clamp(200px,36vw,420px);aspect-ratio:1;border-radius:50%;background:var(--sun);transform:translateX(-50%);z-index:0}
@@ -1629,7 +1629,6 @@ h2{font-size:clamp(34px,5.4vw,64px)}h2 i,h1 i{font-style:italic;font-weight:300;
 .arch{width:clamp(170px,27vw,300px);aspect-ratio:.7;border-radius:999px 999px 26px 26px;--c1:#c3cbea;--c2:#b8c1e3}
 .circ{width:clamp(84px,15vw,170px);aspect-ratio:1;border-radius:50%;margin-bottom:-6%;--c1:#fbd3ae;--c2:#f7c796}
 .pill{width:clamp(76px,12vw,140px);aspect-ratio:.52;border-radius:999px;margin-bottom:10%;--c1:#dde1f2;--c2:#d1d7ee}
-.hero .intro{max-width:470px;margin:clamp(26px,4vw,44px) auto 0;font-size:15.5px;color:#3d4360}
 .facts{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:8px 22px;margin-top:18px}
 .facts span{display:inline-flex;align-items:center;gap:8px}.facts span:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--sun)}
 /* tappe */
@@ -1658,9 +1657,9 @@ h2{font-size:clamp(34px,5.4vw,64px)}h2 i,h1 i{font-style:italic;font-weight:300;
 .dl li i{font:500 11px var(--mono);color:var(--sun);font-style:normal;min-width:24px}
 .dl li span{margin-left:auto;font:400 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#cfd6ee}
 .stack{display:grid;gap:12px;align-content:start}
-.mapcard{background:var(--sun);color:var(--green);border-radius:28px;padding:22px 22px 8px}
-.mapcard h3{font-size:24px;display:flex;align-items:center;gap:12px}.mapcard h3 .ar{background:var(--green);width:34px;height:34px;font-size:13px}
-.mapcard svg{display:block;width:100%;margin-top:32px}
+.mapcard{background:var(--sun);color:var(--green);border-radius:28px;padding:18px;display:flex;align-items:center;justify-content:center}
+.mapcard #map{width:100%;border-radius:12px;overflow:hidden}
+.mapcard svg{display:block;width:100%;height:auto;border-radius:12px}
 .row{display:flex;align-items:center;gap:14px;background:#ffffff12;border:1px solid #ffffff22;border-radius:20px;padding:18px 20px;font:350 21px var(--serif)}
 .row .ar{background:var(--sage);color:var(--green);width:34px;height:34px;font-size:13px}
 /* giorni */
@@ -1730,7 +1729,17 @@ details li:before{content:"";position:absolute;left:0;top:18px;width:7px;height:
 .foot{background:var(--green);color:var(--cream);text-align:center;padding:clamp(50px,8vw,100px) 24px;border-top:0!important}
 .foot .brand{color:var(--sage)}.foot .brand:before,.foot .brand:after{background:var(--sage)}
 .foot h2{font-size:clamp(36px,7vw,92px);margin-top:26px;letter-spacing:-.035em}.foot h2 i{color:var(--sun)}
-@media(max-width:820px){.rotta,.days,.bud,.notes{grid-template-columns:1fr}.tickets{flex-direction:column}.big{position:relative;top:0;order:-1;height:auto;aspect-ratio:1.1}details ul,.cat{padding-left:22px}summary .d{min-width:48px}.pill{display:none}}
+@media(max-width:820px){
+ .hero h1{font-size:clamp(52px,13vw,88px)}
+ .collage{gap:0;align-items:flex-end;margin-bottom:44px}.collage:before{width:min(82%,320px);bottom:-6px}
+ .collage .arch{width:62%;max-width:260px;z-index:1}
+ .collage .circ{width:30%;max-width:110px;margin-right:-14%;margin-bottom:-6%;z-index:2}
+ .pill{display:none}
+ .rotta,.days,.bud,.notes{grid-template-columns:1fr}
+ .tickets{flex-direction:column}.tickets .tk{flex:0 0 auto;width:100%}
+ .big{position:relative;top:0;order:-1;height:auto;aspect-ratio:1.1}
+ details ul,.cat{padding-left:22px}summary .d{min-width:48px}
+}
 </style>
 </head>
 <body id="top">
@@ -1742,7 +1751,6 @@ details li:before{content:"";position:absolute;left:0;top:18px;width:7px;height:
  <div class="collage" aria-label="Foto di copertina">
   {{INDACO_COLLAGE}}
  </div>
- {{INDACO_INTRO}}
  <div class="facts mono" id="facts">{{INDACO_FACTS}}</div>
 </header>
 
